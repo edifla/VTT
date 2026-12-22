@@ -17,6 +17,7 @@ These rules are mandatory. Read all of them before writing or changing code.
 | [Code standards](.agents/rules/code-standards.md) | Size limits, guard clauses, parameters, constants, secrets |
 | [Tests](.agents/rules/tests.md) | Coverage, FIRST, AAA, test pyramid, Vitest and Playwright |
 | [Folder structure](.agents/rules/folder-structure.md) | Where each file goes and which layer may import which |
+| [Code review](.agents/rules/code-review.md) | Who reviews each pull request, the fix cycle and when to stop |
 
 ## Skills
 
@@ -34,6 +35,7 @@ Read the skill before starting the matching work. More than one may apply: a Rea
 2. Use one branch and one pull request per Jira issue, with the key in the branch name: `VTT-12-move-token`.
 3. Write the tests together with the code.
 4. Before calling a task done, run `npm run lint`, `npm run typecheck` and `npm test`, and fix every failure.
+5. Open the pull request and follow [code review](.agents/rules/code-review.md): a different agent reviews it, and another one fixes the findings immediately. Only a person merges.
 
 Never disable a lint rule, skip a test or lower the coverage threshold to make a check pass.
 
