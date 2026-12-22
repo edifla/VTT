@@ -1,0 +1,185 @@
+# VTT
+
+Mesa virtual (virtual tabletop) self-hosted, feita para **Pathfinder 1e**. O mestre roda o servidor na própria máquina e os jogadores entram pelo navegador, no mesmo modelo do Foundry VTT.
+
+> **Status: em especificação.** Ainda não há código executável neste repositório. Tudo o que está descrito abaixo é o escopo planejado da v1.
+
+## Sumário
+
+- [Diferenciais](#diferenciais)
+- [Escopo da v1](#escopo-da-v1)
+- [Funcionalidades](#funcionalidades)
+- [Arquitetura](#arquitetura)
+- [Stack](#stack)
+- [Estrutura planejada do repositório](#estrutura-planejada-do-repositório)
+- [Como o projeto é desenvolvido](#como-o-projeto-é-desenvolvido)
+- [Roadmap](#roadmap)
+- [Princípios](#princípios)
+- [Licenças e conteúdo de terceiros](#licenças-e-conteúdo-de-terceiros)
+
+## Diferenciais
+
+- **Criador de personagem visual.** O jogador monta o personagem pela própria ficha, em um assistente passo a passo inspirado em Baldur's Gate 3, com o retrato atualizado a cada escolha.
+- **Retrato que muda com o equipamento.** Equipou um cajado, o retrato e o token ganham um cajado.
+- **Desenho à mão dentro do VTT.** O jogador pode desenhar o personagem sobre um gabarito e manter a troca visual de equipamento.
+- **Luz, visão e névoa nativas.** Sem depender de módulos que conflitam entre si.
+- **Juiz de Regras.** Assistente de regras de PF1e com IA, opcional e exclusivo do mestre.
+
+## Escopo da v1
+
+A v1 entrega todos os recursos idealizados em estado minimamente funcional. As versões seguintes refinam e ampliam.
+
+| Área | Na v1 | Depois |
+| --- | --- | --- |
+| Sistemas | Pathfinder 1e | Outros sistemas, via módulo |
+| Visual do personagem | 2D em camadas | 3D |
+| Desenho à mão | Guiado (muda com o equipamento) e livre (estático) | Conversão de desenho livre em camadas |
+| Mapa | Grid quadrado, paredes, portas, luz, visão, névoa | Grid hexagonal, mapas animados, efeitos |
+| Regras | Automação no nível do sistema pf1 do Foundry | Ajustes finos e regras da casa |
+| IA | Juiz de Regras, só para o mestre | A definir |
+| Execução | Servidor local do mestre | Hospedagem |
+
+**Fora da v1:** hospedagem em nuvem, marketplace, módulos de terceiros, voz e vídeo, app mobile nativo.
+
+## Funcionalidades
+
+### Ficha e criador de personagem
+
+- Raça, aparência, classe, atributos, perícias, talentos, magias, equipamento e histórico em um único fluxo.
+- Pré-requisitos validados, com o motivo quando uma opção não está disponível.
+- CA, salvamentos, BAB, CMB/CMD, perícias e carga calculados, mostrando a origem de cada bônus.
+- Subida de nível pelo mesmo assistente.
+
+### Retrato em camadas (paper doll)
+
+O retrato é de corpo inteiro, da cabeça aos pés, para mostrar todos os slots de equipamento. Cada item equipado acrescenta uma camada.
+
+| Modo de retrato | Muda com o equipamento? |
+| --- | --- |
+| Criador de personagem | Sim |
+| Desenho guiado, sobre o gabarito | Sim |
+| Desenho livre ou imagem enviada | Não; a interface avisa antes de confirmar |
+
+### Tokens
+
+- Arrastar a ficha para o mapa cria um token redondo, com o retrato recortado no rosto.
+- Tamanho conforme a categoria da criatura, barra de PV e indicadores de condição.
+- Barra de ações com ataques, magias e habilidades.
+
+### Mapa
+
+- Grid quadrado com a contagem de diagonais do PF1e.
+- Paredes, janelas e portas abertas, fechadas, trancadas ou secretas.
+- Fontes de luz com raio normal e penumbra.
+- Visão por criatura: normal, na penumbra e no escuro.
+- Névoa de guerra, régua e templates de área.
+
+### Regras e automação de PF1e
+
+- Rolagens com modificadores detalhados, ameaça e confirmação de crítico.
+- Ataques iterativos, duas armas, tipos de dano, redução de dano e resistências.
+- Buffs e condições com duração em rodadas.
+- Iniciativa, magias, descanso e compêndio com conteúdo aberto.
+
+### Juiz de Regras (só para o mestre)
+
+- Perguntas livres sobre regras, com a fonte citada na resposta.
+- Limite de gasto por sessão e cache de perguntas repetidas.
+- Opcional: sem chave de API, o VTT funciona normalmente.
+
+## Arquitetura
+
+```mermaid
+flowchart TB
+    J["Cliente do jogador<br/>navegador"] <-->|WebSocket| S
+    G["Cliente do mestre<br/>navegador"] <-->|WebSocket| S
+    subgraph S["Servidor Node.js na máquina do mestre"]
+        N["Núcleo<br/>salas, permissões, sincronização"]
+        P["Sistema PF1e<br/>regras e compêndio"]
+        D["Dados locais<br/>JSON por mundo"]
+        N --- P
+        N --- D
+    end
+    S -->|só a pedido do mestre| R["Juiz de Regras<br/>servidor MCP"]
+```
+
+- O **servidor é a autoridade**: valida toda ação, e o cliente nunca decide o resultado de uma regra.
+- O **núcleo não conhece PF1e**: as regras ficam em um módulo de sistema, o que permite adicionar outros sistemas depois.
+- O **acesso a dados é isolado** em uma camada de repositório, para permitir trocar JSON por SQLite se for preciso.
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Linguagem | TypeScript estrito, em monorepo |
+| Servidor | Node.js com WebSocket |
+| Interface | React |
+| Mapa, luz e visão | PixiJS (WebGL) |
+| Dados | Arquivos JSON por mundo, com gravação atômica e backup |
+| Regras com IA | RAG exposto como servidor MCP |
+
+## Estrutura planejada do repositório
+
+Os nomes podem mudar no plano técnico da primeira spec.
+
+```text
+.
+├── .specify/          # constituição e templates do Spec Kit
+├── specs/             # uma pasta por funcionalidade: spec, plano e tarefas
+├── apps/
+│   ├── server/        # servidor Node.js
+│   └── client/        # aplicação web
+├── packages/
+│   ├── shared/        # tipos compartilhados
+│   └── system-pf1e/   # regras e compêndio de PF1e
+└── assets/            # arte do paper doll, com a licença de cada arquivo
+```
+
+As instruções de instalação e execução entram aqui junto com a primeira versão executável.
+
+## Como o projeto é desenvolvido
+
+O projeto segue **Spec-Driven Development (SDD)** com o [GitHub Spec Kit](https://github.com/github/spec-kit). O repositório é a fonte da verdade, e o Jira acompanha a execução.
+
+1. **Constituição:** princípios que valem para todo o projeto.
+2. **Spec:** o quê e por quê, sem decisões de stack.
+3. **Esclarecimento:** dúvidas resolvidas e registradas na spec.
+4. **Plano:** decisões técnicas, modelos de dados e contratos.
+5. **Tarefas:** itens pequenos e testáveis, cada um com sua issue no Jira.
+6. **Implementação:** um branch e um pull request por issue.
+
+O nome do branch leva a chave do Jira, por exemplo `VTT-12-mover-token`.
+
+## Roadmap
+
+Os épicos da v1 são acompanhados no [projeto VTT no Jira](https://fofitispet.atlassian.net/jira/software/projects/VTT/boards/34/backlog) (acesso restrito).
+
+- [ ] **Núcleo e rede:** servidor, salas, permissões e sincronização
+- [ ] **Mapa e cenas:** grid, paredes, luz, visão, névoa e áudio
+- [ ] **Sistema PF1e:** modelo de dados, cálculos, rolagens e combate
+- [ ] **Compêndio:** importação do conteúdo aberto e busca
+- [ ] **Criador e ficha:** assistente, ficha e subida de nível
+- [ ] **Paper doll:** camadas, slots e arte
+- [ ] **Desenho:** editor, desenho guiado e upload
+- [ ] **Tokens:** recorte circular, barras e ações
+- [ ] **Juiz de Regras:** servidor MCP e painel do mestre
+
+## Princípios
+
+1. PF1e primeiro, multi-sistema depois.
+2. Paridade com o Foundry é o piso; a inovação fica nos diferenciais.
+3. Spec antes do código.
+4. TypeScript estrito de ponta a ponta.
+5. Toda regra automatizada tem um teste com um exemplo do livro.
+6. O servidor do mestre é a autoridade.
+7. Recursos de IA são opcionais e restritos ao mestre.
+8. As limitações são avisadas na própria interface.
+
+## Licenças e conteúdo de terceiros
+
+- **Código:** licença ainda não definida.
+- **Conteúdo de PF1e:** apenas material aberto sob a Open Game License 1.0a, distribuído com o texto da licença e os avisos exigidos por ela.
+- **Sistema pf1 do Foundry:** serve como referência de comportamento. Seu código é GPLv3 e não é copiado aqui.
+- **Arte:** a licença e o crédito de cada arquivo ficam registrados junto dele.
+
+Projeto pessoal e não comercial, sem vínculo com a Paizo Inc., a Foundry Gaming LLC ou a Larian Studios. Pathfinder é marca registrada da Paizo Inc.
