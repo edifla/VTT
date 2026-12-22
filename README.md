@@ -171,7 +171,7 @@ O projeto segue **Spec-Driven Development (SDD)** com o [GitHub Spec Kit](https:
 4. **Plano:** decisões técnicas, modelos de dados e contratos.
 5. **Tarefas:** itens pequenos e testáveis, cada um com sua issue no Jira.
 6. **Implementação:** um branch e um pull request por issue.
-7. **Revisão:** outro agente revisa o pull request, um terceiro corrige os achados, e o merge é automático após a aprovação. Mudanças de spec, plano, constituição ou regras dependem do dono do projeto.
+7. **Revisão:** outro agente revisa o pull request, um terceiro corrige os achados, e o merge é automático após a aprovação. Dependem do dono do projeto as mudanças de spec, plano ou constituição, as que afrouxam regras e os pull requests de terceiros.
 
 O nome do branch leva a chave do Jira, por exemplo `VTT-12-move-token`.
 

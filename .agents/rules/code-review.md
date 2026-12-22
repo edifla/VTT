@@ -42,8 +42,10 @@ Stop after **3 review rounds** without approval and ask the user to decide. Also
 The coordinator merges without asking when **all** of these are true:
 
 - The pull request is trusted, as defined in [Safety](#safety).
-- The latest review comment is `APPROVED` and names the current `head.sha`.
-- Every GitHub Actions check of that commit finished with success.
+- The latest review comment is `APPROVED`, names the current `head.sha` and matches the text returned by the reviewer session.
+- That reviewer is the one required by the [Reviewer](#reviewer) table.
+- The check named `checks` exists for that commit, and every GitHub Actions check of the commit finished with success.
+- The `checks` run of the latest commit on `main` finished with success. The only exception is the pull request that fixes its failure.
 - No finding is waiting for a decision from the user.
 - The change does not belong to the owner, as listed below.
 
@@ -53,9 +55,11 @@ Send the approved commit in the `sha` field of the merge request, so that GitHub
 gh api -X PUT repos/edifla/VTT/pulls/<number>/merge -f sha=<head.sha> -f merge_method=merge
 ```
 
+After each merge, wait for the `checks` run on `main`: two pull requests can pass separately and fail together. If it fails, tell the user and start the fix.
+
 Even when approved, wait for the owner's explicit approval, given in the conversation, when the pull request:
 
-- Creates or changes a requirement in a spec, a decision in a plan, or the constitution. Recording a measurement or fixing the text does not count.
+- Changes a spec, a plan or the constitution in any way, including measurements and text fixes.
 - Loosens a rule, a lint limit, the coverage threshold, a CI check or the review and merge conditions.
 - Comes from someone else.
 
