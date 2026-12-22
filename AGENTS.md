@@ -1,0 +1,38 @@
+# AGENTS.md
+
+Instructions for every coding agent and contributor working in this repository.
+
+VTT is a self-hosted virtual tabletop for Pathfinder 1e. The game master runs a Node.js server and players join from the browser. See [README.md](README.md) for the product scope.
+
+## Rules
+
+These rules are mandatory. Read all of them before writing or changing code.
+
+| Rule | Covers |
+| --- | --- |
+| [Code standards](.agents/rules/code-standards.md) | Size limits, guard clauses, parameters, constants, secrets |
+| [Tests](.agents/rules/tests.md) | Coverage, FIRST, AAA, test pyramid, Vitest and Playwright |
+| [Folder structure](.agents/rules/folder-structure.md) | Where each file goes and which layer may import which |
+
+## Skills
+
+Read the skill before starting the matching work. More than one may apply: a React component needs both `react` and `typescript`.
+
+| Skill | Use it when |
+| --- | --- |
+| [typescript](.agents/skills/typescript/SKILL.md) | Writing or changing any `.ts`, `.tsx` or `.js` file |
+| [react](.agents/skills/react/SKILL.md) | Writing or changing components, views or hooks |
+| [nodejs](.agents/skills/nodejs/SKILL.md) | Writing or changing backend code, scripts, environment variables or dependencies |
+
+## Workflow
+
+1. Work from an approved spec. If the behavior changes, update the spec first.
+2. Use one branch and one pull request per Jira issue, with the key in the branch name: `VTT-12-move-token`.
+3. Write the tests together with the code.
+4. Before calling a task done, run `npm run lint`, `npm run typecheck` and `npm test`, and fix every failure.
+
+Never disable a lint rule, skip a test or lower the coverage threshold to make a check pass.
+
+## Language
+
+Code, identifiers, commit messages and the files in `.agents/` are in English. Text shown to users is in Brazilian Portuguese.

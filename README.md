@@ -113,29 +113,27 @@ flowchart TB
 | --- | --- |
 | Linguagem | TypeScript estrito, em monorepo |
 | Servidor | Node.js com WebSocket |
-| Interface | React |
+| Interface | React com Tailwind CSS |
 | Mapa, luz e visão | PixiJS (WebGL) |
 | Dados | Arquivos JSON por mundo, com gravação atômica e backup |
+| Testes | Vitest e Playwright, com cobertura mínima de 80% |
 | Regras com IA | RAG exposto como servidor MCP |
 
 ## Estrutura planejada do repositório
 
-Os nomes podem mudar no plano técnico da primeira spec.
-
 ```text
 .
-├── .specify/          # constituição e templates do Spec Kit
-├── specs/             # uma pasta por funcionalidade: spec, plano e tarefas
-├── apps/
-│   ├── server/        # servidor Node.js
-│   └── client/        # aplicação web
+├── .agents/           # regras e skills de desenvolvimento
+├── backend/           # servidor Node.js: rotas, serviços e dados
+├── frontend/          # aplicação React e mapa em PixiJS
 ├── packages/
 │   ├── shared/        # tipos compartilhados
 │   └── system-pf1e/   # regras e compêndio de PF1e
-└── assets/            # arte do paper doll, com a licença de cada arquivo
+├── e2e/               # testes de ponta a ponta com Playwright
+└── specs/             # uma pasta por funcionalidade: spec, plano e tarefas
 ```
 
-As instruções de instalação e execução entram aqui junto com a primeira versão executável.
+O detalhe de cada pasta está em [folder-structure.md](.agents/rules/folder-structure.md). As instruções de instalação e execução entram aqui junto com a primeira versão executável.
 
 ## Como o projeto é desenvolvido
 
@@ -148,7 +146,9 @@ O projeto segue **Spec-Driven Development (SDD)** com o [GitHub Spec Kit](https:
 5. **Tarefas:** itens pequenos e testáveis, cada um com sua issue no Jira.
 6. **Implementação:** um branch e um pull request por issue.
 
-O nome do branch leva a chave do Jira, por exemplo `VTT-12-mover-token`.
+O nome do branch leva a chave do Jira, por exemplo `VTT-12-move-token`.
+
+As regras de código, testes e estrutura estão em [AGENTS.md](AGENTS.md) e valem para pessoas e agentes de IA.
 
 ## Roadmap
 
