@@ -1,0 +1,21 @@
+{
+  "name": "@vtt/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "dotenv": "18.0.10",
+    "fastify": "5.12.10"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16"
+  }
+}

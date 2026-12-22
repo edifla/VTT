@@ -13,12 +13,13 @@ A maior incerteza é o desempenho da iluminação. Por isso o protótipo dela é
 
 ## Tecnologias
 
-As versões exatas são fixadas na T01 e registradas no `package-lock.json`.
+As versões exatas ficam no `package-lock.json`. Cada biblioteca entra na tarefa que a usa pela primeira vez.
 
 | Uso | Escolha | Motivo |
 | --- | --- | --- |
 | Execução | Node.js 26 LTS | Versão LTS mais recente |
-| Linguagem | TypeScript, modo estrito | Constituição, princípio VI |
+| Linguagem | TypeScript 6, modo estrito | Constituição, princípio VI. O `typescript-eslint` ainda não aceita a versão 7 |
+| Lint | ESLint 9 | Os plugins de React e acessibilidade ainda não aceitam a versão 10 |
 | HTTP | Fastify 5 | Tipado, com validação e plugins oficiais para WebSocket, cookies e arquivos estáticos |
 | WebSocket | `@fastify/websocket` | Protocolo simples, sem camada própria de mensagens |
 | Validação | Zod | Uma definição gera o tipo e a verificação em tempo de execução |
@@ -160,5 +161,5 @@ A medição roda com o servidor e o navegador na mesma máquina, que é a situa�
 | A iluminação não atinge 60 quadros por segundo na máquina de referência | Protótipo na T03. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
 | O uso de memória passa da meta em 8 GB | Medir na T03 e na T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
 | Diferença entre a visão do servidor e a do navegador | Mesma geometria nos dois lados, com testes de casos de borda |
-| Uma biblioteca não funcionar no Node.js 26 | Verificar na T01. A alternativa é o Node.js 24 LTS |
+| Uma biblioteca não funcionar no Node.js 26 | As da T01 funcionam. Verificar as demais ao instalar. A alternativa é o Node.js 24 LTS |
 | Perda de dados em queda de energia | Gravação atômica e backups; perda máxima de 250 ms de mudanças |

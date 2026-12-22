@@ -1,0 +1,32 @@
+{
+  "name": "vtt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "backend",
+    "frontend",
+    "packages/*",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm start -w backend",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "test:e2e": "npm run build && npm run e2e -w e2e"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "concurrently": "10.1.0",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

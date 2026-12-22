@@ -254,7 +254,7 @@ const rulesClient = createRulesClient({ apiKey: environment.rulesApiKey });
 
 ## Enforcement
 
-Configure these ESLint rules as errors, so that the limits do not depend on review:
+`packages/eslint-config` enforces these standards as errors, so that they do not depend on review. Comments that disable rules are ignored.
 
 | Standard | ESLint rule |
 | --- | --- |
@@ -262,6 +262,8 @@ Configure these ESLint rules as errors, so that the limits do not depend on revi
 | Function length | `max-lines-per-function` (30) |
 | Nesting | `max-depth` (3), `no-else-return` |
 | Parameters | `max-params` (3) |
-| Magic numbers | `@typescript-eslint/no-magic-numbers` |
+| Magic numbers | `@typescript-eslint/no-magic-numbers`, which accepts -1, 0 and 1 |
+| Function length in tests | `vtt/max-test-lines` (30), which skips `describe` |
+| Environment variables | `no-restricted-properties` for `process.env` |
 
 Comments, blank lines inside functions and variable placement are checked in code review.
