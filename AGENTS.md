@@ -35,7 +35,7 @@ Read the skill before starting the matching work. More than one may apply: a Rea
 2. Use one branch and one pull request per Jira issue, with the key in the branch name: `VTT-12-move-token`.
 3. Write the tests together with the code.
 4. Before calling a task done, run `npm run lint`, `npm run typecheck` and `npm test`, and fix every failure.
-5. Open the pull request and follow [code review](.agents/rules/code-review.md): a different agent reviews it, and another one fixes the findings immediately. Only a person merges.
+5. Open the pull request and follow [code review](.agents/rules/code-review.md): a different agent reviews it, and another one fixes the findings immediately. After the approval, the session that coordinates the work merges, unless the decision belongs to the owner.
 
 Never disable a lint rule, skip a test or lower the coverage threshold to make a check pass.
 
