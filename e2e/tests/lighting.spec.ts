@@ -27,6 +27,22 @@ test('shows bright light, dim light, darkness and the shadow of a wall', async (
   expect(shadow).toBe(0);
 });
 
+test('hides a lit area that is out of sight', async ({ page }) => {
+  await page.evaluate('window.showScene()');
+
+  const [hidden] = await readColors(page, [{ x: 1120, y: 580 }]);
+
+  expect(hidden).toBe(0);
+});
+
+test('keeps the bright light of a torch under the dim light of another', async ({ page }) => {
+  await page.evaluate('window.showScene()');
+
+  const [overlap] = await readColors(page, [{ x: 1220, y: 220 }]);
+
+  expect(overlap).toBeGreaterThan(FULL_LIGHT);
+});
+
 test('measures the frames of both benchmark phases', async ({ page }) => {
   const frames = await page.evaluate<number[]>(`
     window.runBenchmark(1).then(({ fixedCamera, movingCamera }) => [fixedCamera.frames, movingCamera.frames])
