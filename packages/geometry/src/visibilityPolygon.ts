@@ -1,4 +1,5 @@
 import { castRay, getCrossing } from './rays.js';
+import { isOnSegment } from './segments.js';
 import type { Bounds } from './types/Bounds.js';
 import type { Point } from './types/Point.js';
 import type { Segment } from './types/Segment.js';
@@ -43,9 +44,10 @@ function removeRepeated(points: readonly Point[]): Point[] {
 }
 
 export function getVisibilityPolygon(origin: Point, { bounds, walls }: SightArea): Point[] {
-  const segments = [...getEdges(bounds), ...walls];
-  const points = getAngles(origin, getCorners(segments)).map((angle) =>
-    castRay({ origin, direction: { x: Math.cos(angle), y: Math.sin(angle) } }, segments),
+  const edges = getEdges(bounds);
+  const obstacles = [...edges.filter((edge) => !isOnSegment(edge, origin)), ...walls];
+  const points = getAngles(origin, getCorners([...edges, ...walls])).map(
+    (angle) => castRay({ origin, direction: { x: Math.cos(angle), y: Math.sin(angle) } }, obstacles) ?? origin,
   );
-  return removeRepeated(points.filter((point) => point !== null));
+  return removeRepeated(points);
 }

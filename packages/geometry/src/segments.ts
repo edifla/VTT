@@ -11,7 +11,7 @@ function isBetween(value: number, a: number, b: number): boolean {
   return value >= Math.min(a, b) - TOLERANCE && value <= Math.max(a, b) + TOLERANCE;
 }
 
-function isOnSegment(segment: Segment, point: Point): boolean {
+export function isOnSegment(segment: Segment, point: Point): boolean {
   if (getSide(segment, point) !== 0) return false;
   const { from, to } = segment;
   return isBetween(point.x, from.x, to.x) && isBetween(point.y, from.y, to.y);
