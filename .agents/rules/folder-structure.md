@@ -5,6 +5,8 @@
 ├── .agents/
 │   ├── rules/              mandatory rules
 │   └── skills/             guides loaded by type of work
+├── .claude/
+│   └── agents/             reviewer and fixer agents
 ├── .specify/
 │   └── memory/             project constitution
 ├── backend/
