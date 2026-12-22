@@ -35,6 +35,7 @@
 │       └── support/
 ├── packages/
 │   ├── shared/             types and contracts used by backend and frontend
+│   ├── geometry/           pure functions for grid, walls, light and vision
 │   └── system-pf1e/        Pathfinder 1e rules and compendium
 ├── e2e/                    Playwright tests
 └── specs/                  one folder per feature
@@ -80,6 +81,7 @@ view  →  components, canvas, hooks  →  services
 
 - The core never contains PF1e rules. They belong in `packages/system-pf1e`.
 - A type used by both backend and frontend goes in `packages/shared/src/types`. Do not duplicate it.
+- Movement, light and vision calculations go in `packages/geometry`, so that the server and the browser reach the same result.
 - `packages` never imports from `backend` or `frontend`.
 - Each package follows the same `src` and `tests` layout.
 

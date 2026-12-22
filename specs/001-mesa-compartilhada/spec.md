@@ -2,7 +2,7 @@
 
 **Branch**: definido por issue no Jira
 **Criada em**: 2026-12-22
-**Status**: Rascunho
+**Status**: Aprovada
 **Entrada**: "O GM abre o servidor, um jogador entra pelo navegador e os dois veem um token se mover em um mapa com uma parede e uma luz."
 
 ## Objetivo

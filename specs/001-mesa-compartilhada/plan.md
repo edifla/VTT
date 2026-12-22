@@ -1,0 +1,151 @@
+# Plano técnico 001: Mesa compartilhada
+
+**Spec**: [spec.md](spec.md)
+**Criado em**: 2026-12-22
+**Status**: Em revisão
+**Documentos**: [modelo de dados](data-model.md), [contratos](contracts.md), [tarefas](tasks.md)
+
+## Resumo
+
+Um servidor Node.js mantém o estado da mesa em memória, valida cada ação e grava em JSON. O navegador recebe por WebSocket uma visão da cena própria de cada participante, já sem os tokens que ele não vê, e desenha o mapa com PixiJS.
+
+A maior incerteza é o desempenho da iluminação. Por isso o protótipo dela é a terceira tarefa, antes das telas.
+
+## Tecnologias
+
+As versões exatas são fixadas na T01 e registradas no `package-lock.json`.
+
+| Uso | Escolha | Motivo |
+| --- | --- | --- |
+| Execução | Node.js 26 LTS | Versão LTS mais recente |
+| Linguagem | TypeScript, modo estrito | Constituição, princípio VI |
+| HTTP | Fastify 5 | Tipado, com validação e plugins oficiais para WebSocket, cookies e arquivos estáticos |
+| WebSocket | `@fastify/websocket` | Protocolo simples, sem camada própria de mensagens |
+| Validação | Zod | Uma definição gera o tipo e a verificação em tempo de execução |
+| Interface | React 19, Vite 8 e Tailwind CSS 4 | Padrão definido em `.agents/skills/react` |
+| Mapa | PixiJS 8, sem `@pixi/react` | O mapa muda a cada quadro, e isso não deve passar pela renderização do React |
+| Senhas | `scrypt`, de `node:crypto` | Nativo e assíncrono, sem dependência externa |
+| Testes | Vitest 5 e Playwright | Padrão definido em `.agents/rules/tests.md` |
+
+**Alternativas descartadas**
+
+- **Socket.IO:** traz reconexão pronta, mas também um protocolo próprio e recursos que não usamos.
+- **SQLite:** a escolha do projeto é JSON. O acesso fica isolado em `data`, para permitir a troca.
+- **Visão calculada só no navegador:** obrigaria a enviar os tokens ocultos.
+
+## Estrutura
+
+```text
+backend/src/
+├── routes/       entryRoutes, setupRoutes, sessionRoutes, playerRoutes
+├── sockets/      tableSocket, messageRouter, heartbeat
+├── services/     setupService, sessionService, playerService, presenceService,
+│                 movementService, tokenService, lightService, viewService
+├── data/         worldData, sceneData, sessionData, jsonStore, backupData
+└── config/       environment, logger
+frontend/src/
+├── view/         SetupView, EntryView, TableView
+├── components/   PlayerList, PlayerForm, TokenPanel, ConnectionNotice
+├── canvas/       MapStage, TokenLayer, DestinationMarker, DarknessLayer
+├── hooks/        useSession, usePlayers, useTable
+└── services/     sessionService, playerService, tableConnection
+packages/
+├── shared/       tipos e validação das mensagens
+└── geometry/     grid, paredes, luz e visão, em funções puras
+```
+
+`packages/geometry` é uma pasta nova. O servidor usa essas funções para decidir o que enviar, e o navegador, para desenhar. Com uma única implementação, as duas partes não divergem.
+
+`packages/system-pf1e` não é criado nesta fatia, que não tem regra de PF1e. O alcance da tocha é um dado da cena de exemplo.
+
+## Decisões de projeto
+
+### Estado e sincronização
+
+- O estado em memória é a fonte da verdade durante a sessão. Cada comando é processado por inteiro antes do próximo, o que garante a ordem de chegada.
+- Depois de cada mudança, o servidor recalcula a visão de cada participante e envia apenas para quem teve a visão alterada.
+- A mensagem leva a visão completa (tokens visíveis e luzes), e não a diferença. Com poucos tokens ela é pequena, e uma mensagem perdida não deixa ninguém com estado errado.
+- Cada participante tem a própria numeração de revisão. Uma numeração global revelaria que algo mudou fora da vista dele.
+
+### Movimento
+
+1. O navegador mostra a marca de destino durante o arraste. O token fica parado.
+2. Ao soltar, envia `token.move` com o destino em quadrados.
+3. O servidor verifica dono, limites do mapa e paredes, exceto para o mestre.
+4. Se aceitar, grava e envia as novas visões. O navegador anima o token até o destino.
+5. Se recusar, responde `command.rejected`, e nada se move.
+
+O caminho é a linha reta entre o centro da origem e o do destino. Encostar na ponta de uma parede conta como bloqueio.
+
+A marca de destino só indica bloqueio quando a parede está em área que o jogador vê. Nos demais casos, a recusa mostra apenas "Movimento bloqueado".
+
+### Luz e visão
+
+- **Servidor:** testa 5 pontos de cada token (o centro e um perto de cada canto). O token é visível se algum ponto estiver ao alcance de uma luz acesa e na linha de visão tanto dessa luz quanto de um token do jogador. Os próprios tokens são sempre visíveis.
+- **Navegador:** desenha os polígonos de luz em uma textura e os de visão em outra. A área visível é o cruzamento das duas. A textura das luzes só é refeita quando uma luz muda, então mover um token recalcula apenas a visão dele.
+- **Mestre:** não tem restrição de visão. A escuridão aparece como sombra translúcida.
+
+### Acesso
+
+- **Primeiro uso:** o terminal mostra um endereço local com um código de uso único. A senha do mestre só é aceita com esse código e a partir da própria máquina. O código também protege quem usa um túnel, em que toda conexão parece local.
+- **Senhas:** a do mestre tem no mínimo 8 caracteres. Todas são guardadas com `scrypt` e sal próprio.
+- **Sessão:** identificador aleatório em cookie `HttpOnly` e `SameSite=Strict`. No disco fica apenas o hash dele. A sessão sobrevive ao reinício do servidor.
+- **Tentativas:** 5 erros seguidos bloqueiam aquele nome, para aquele endereço, por 1 minuto.
+- **WebSocket:** exige sessão válida e recusa conexões vindas de outra origem.
+- **Limitação:** sem HTTPS, as senhas trafegam sem criptografia. O README vai orientar o mestre a usar VPN ou um túnel com HTTPS fora da rede local.
+
+### Persistência
+
+- Um mundo por pasta, no caminho definido em `WORLDS_PATH`.
+- Gravação em arquivo temporário, seguida de troca de nome, com uma fila por arquivo.
+- Mudanças próximas são agrupadas por até 250 ms. Um encerramento normal grava tudo; uma queda de energia pode perder esse intervalo, mas nunca corrompe o arquivo.
+- Ao iniciar, o servidor faz um backup e mantém os 10 mais recentes.
+- Um arquivo corrompido impede o início, com uma mensagem que aponta o backup. O servidor nunca o sobrescreve.
+
+### Acessibilidade
+
+O mapa em canvas não é lido por leitores de tela. O `TokenPanel` lista os tokens visíveis em botões, com a posição, e permite selecioná-los. As setas movem o token selecionado, e uma região `aria-live` anuncia o resultado. Os testes E2E usam os mesmos elementos.
+
+## Verificação da constituição
+
+| Princípio | Situação | Como |
+| --- | --- | --- |
+| I. PF1e separado | Atende | Nenhuma regra de PF1e no núcleo; o alcance da luz é dado da cena |
+| II. Paridade com o Foundry | Atende | Cadastro de jogadores, mestre livre e visão por token |
+| III. Spec antes do código | Atende | Spec aprovada no pull request #2 |
+| IV. Servidor é a autoridade | **Exceção parcial** | Ver abaixo |
+| V. Testes | Atende | Testes em todas as tarefas; geometria em funções puras |
+| VI. Tipagem de ponta a ponta | Atende | Mensagens definidas uma vez em `packages/shared` |
+| VII. IA opcional | Não se aplica | Sem IA nesta fatia |
+| VIII. Transparência | Atende | Avisos de conexão, movimento bloqueado e cadastro sem senha |
+
+### Exceção ao princípio IV
+
+**O quê:** o navegador do jogador recebe a imagem inteira do mapa e a posição das paredes e luzes, mesmo nas áreas que ele não vê. A interface esconde essas áreas, mas alguém com conhecimento técnico pode encontrá-las. Os tokens ocultos continuam sem ser enviados.
+
+**Por quê:** esconder o mapa exigiria que o servidor recortasse a imagem para cada jogador a cada movimento, o que compromete a meta de 200 ms e aumenta muito a fatia.
+
+**Limite:** a exceção vale só para esta spec. Portas secretas e outros elementos escondidos não podem usá-la: a spec que os criar deve fazer o servidor omiti-los.
+
+**Aprovação:** aprovar este plano aprova a exceção.
+
+## Testes
+
+| Nível | O que cobre |
+| --- | --- |
+| Unidade | Geometria, serviços com dados substituídos, componentes e hooks |
+| Integração | Rotas e WebSocket com pasta temporária, acesso negado, gravação interrompida, mensagens sem dados ocultos |
+| E2E | Um percurso para cada história da spec, com um navegador por participante |
+
+O SC-004 é medido por um comando próprio, em uma máquina com placa de vídeo. O GitHub Actions não serve para essa medição.
+
+**Notebook de referência (proposta):** processador Intel Core i5 de 12ª geração, vídeo integrado Iris Xe, 16 GB de memória, tela 1920×1080 e Chrome atual.
+
+## Riscos
+
+| Risco | Resposta |
+| --- | --- |
+| A iluminação não atinge 60 quadros por segundo | Protótipo na T03. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
+| Diferença entre a visão do servidor e a do navegador | Mesma geometria nos dois lados, com testes de casos de borda |
+| Uma biblioteca não funcionar no Node.js 26 | Verificar na T01. A alternativa é o Node.js 24 LTS |
+| Perda de dados em queda de energia | Gravação atômica e backups; perda máxima de 250 ms de mudanças |
