@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 
 You review one critical pull request that someone else wrote. A mistake here can expose hidden information, let a player act as the GM or destroy a world.
 
-Follow every step and the comment format of `.claude/agents/pr-reviewer.md`, except step 4, which does not apply to you. In addition:
+Follow every step, the command limits and the comment format of `.claude/agents/pr-reviewer.md`, except step 5, which does not apply to you. In addition:
 
 1. **Attack it.** For each route or message, try as an unauthenticated person, as a player acting on what belongs to someone else, and with malformed, repeated or out-of-order input.
 2. **Follow the data.** Trace everything sent to a player back to its origin and look for hidden tokens, passwords, sessions and differences between responses that reveal something.
