@@ -35,6 +35,15 @@ describe('benchmark server', () => {
     await expect(stop).resolves.toBeUndefined();
   });
 
+  it('ends together with the command', async () => {
+    const server = await startServer(RUNNING_SERVER);
+    const ended = once(server, 'exit');
+
+    process.listeners('exit').at(-1)?.(0);
+
+    await expect(ended).resolves.toEqual([null, 'SIGTERM']);
+  });
+
   it('explains what to do when the server does not start', async () => {
     const start = startServer(FAILING_SERVER);
 

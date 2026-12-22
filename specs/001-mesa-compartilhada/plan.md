@@ -154,12 +154,30 @@ O SC-004 e o SC-007 são medidos por um comando próprio, na máquina de referê
 
 A medição roda com o servidor e o navegador na mesma máquina, que é a situação do mestre.
 
+### Resultado do protótipo
+
+Medido em 2026-12-22 com `npm run benchmark`, em uma cena de 100×100 quadrados, 20 tochas e 200 paredes, no Windows, com Node.js 24.21.0 e uma NVIDIA GeForce RTX 4060:
+
+| Medida | Resultado | Meta |
+| --- | --- | --- |
+| Token em movimento | 143,9 quadros por segundo, 95% dos quadros em até 7,0 ms | 60 |
+| Token e câmera em movimento | 143,9 quadros por segundo, 95% dos quadros em até 7,0 ms | 60 |
+| Aba do navegador | 171 MB | até 1 GB |
+| Processo de vídeo do navegador | 91 MB | sem meta |
+| Servidor | 62 MB | até 300 MB |
+
+Esta máquina é bem mais forte que a de referência, então o resultado **não comprova** o SC-004 nem o SC-007. No vídeo integrado, a imagem do mapa ocupa a memória comum, e o uso será maior.
+
+**Pendente:** medir em uma máquina com 8 GB de memória e vídeo integrado antes da T11. Por decisão do dono do projeto em 2026-12-22, as tarefas que não dependem da iluminação seguem enquanto isso.
+
+A meta de 60 quadros por segundo é considerada atingida com média de pelo menos 58 e 95% dos quadros em até 20 ms.
+
 ## Riscos
 
 | Risco | Resposta |
 | --- | --- |
-| A iluminação não atinge 60 quadros por segundo na máquina de referência | Protótipo na T03. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
-| O uso de memória passa da meta em 8 GB | Medir na T03 e na T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
+| A iluminação não atinge 60 quadros por segundo na máquina de referência | Medir na máquina de referência antes da T11. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
+| O uso de memória passa da meta em 8 GB | Medir antes da T11 e na T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
 | Diferença entre a visão do servidor e a do navegador | Mesma geometria nos dois lados, com testes de casos de borda |
 | Uma biblioteca não funcionar no Node.js 26 | As da T01 funcionam. Verificar as demais ao instalar. A alternativa é o Node.js 24 LTS |
 | Perda de dados em queda de energia | Gravação atômica e backups; perda máxima de 250 ms de mudanças |
