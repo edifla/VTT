@@ -6,7 +6,7 @@ import { createReport } from '../src/report.ts';
 import type { BenchmarkResult } from '../src/types/BenchmarkResult.ts';
 import { readOptions } from './options.ts';
 import { getProcessMemoryMb } from './processMemory.ts';
-import { startServer } from './server.ts';
+import { startServer, stopServer } from './server.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCREEN = { width: 1920, height: 1080 };
@@ -32,21 +32,35 @@ async function measurePage(page: Page, address: string): Promise<BenchmarkResult
   return page.evaluate<BenchmarkResult>(`window.runBenchmark(${options.seconds})`);
 }
 
+async function measureWithServer(browser: Browser, address: string): Promise<string> {
+  const server = await startServer();
+  try {
+    const page = await browser.newPage({ viewport: SCREEN });
+    const result = await measurePage(page, address);
+    return createReport(result, {
+      tabMb: await getBrowserMemoryMb(browser, 'renderer'),
+      graphicsMb: await getBrowserMemoryMb(browser, 'GPU'),
+      serverMb: await getProcessMemoryMb(server.pid ?? 0),
+    });
+  } finally {
+    await stopServer(server);
+  }
+}
+
+async function measureInBrowser(address: string): Promise<string> {
+  const browser = await openBrowser();
+  try {
+    return await measureWithServer(browser, address);
+  } finally {
+    await browser.close();
+  }
+}
+
 const vite = await createServer({ root: ROOT, server: { port: 0 } });
-await vite.listen();
-const server = await startServer();
-const browser = await openBrowser();
 try {
-  const page = await browser.newPage({ viewport: SCREEN });
-  const result = await measurePage(page, vite.resolvedUrls?.local.at(0) ?? '');
-  const memory = {
-    tabMb: await getBrowserMemoryMb(browser, 'renderer'),
-    graphicsMb: await getBrowserMemoryMb(browser, 'GPU'),
-    serverMb: await getProcessMemoryMb(server.pid ?? 0),
-  };
-  process.stdout.write(`\n${createReport(result, memory)}\n`);
+  await vite.listen();
+  const report = await measureInBrowser(vite.resolvedUrls?.local.at(0) ?? '');
+  process.stdout.write(`\n${report}\n`);
 } finally {
-  await browser.close();
-  server.kill();
   await vite.close();
 }

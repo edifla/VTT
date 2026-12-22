@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const COMMAND = 'npm run benchmark -w benchmark -- --seconds=1 --headless';
+const SERVER_ADDRESS = 'http://localhost:3000';
 const LONGEST_RUN_MS = 120_000;
 const execute = promisify(exec);
 
@@ -20,4 +21,11 @@ test('prints speed and memory when the benchmark command runs', async ({ playwri
   expect(stdout).toMatch(/^Aba do navegador: [1-9]\d* MB/m);
   expect(stdout).toMatch(/^Processo de vídeo do navegador: [1-9]\d* MB/m);
   expect(stdout).toMatch(/^Servidor: [1-9]\d* MB/m);
+});
+
+test('stops the server when the browser does not open', async ({ request }) => {
+  const run = execute(`${COMMAND} --browser=missing-browser`, { cwd: ROOT });
+
+  await expect(run).rejects.toThrow('missing-browser');
+  await expect(request.get(SERVER_ADDRESS)).rejects.toThrow('ECONNREFUSED');
 });
