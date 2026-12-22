@@ -201,6 +201,8 @@ test('shows the player a token moved by the GM', async ({ browser }) => {
 });
 ```
 
+Code that needs a real graphics card, such as the page in `benchmark/`, is covered by an E2E test that checks colors on the screen, and is listed in `coverage.exclude` with that test.
+
 Never use fixed waits. Rely on Playwright assertions, which retry until the condition is met.
 
 ## Limits in test files

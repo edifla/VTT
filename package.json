@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=26"
   },
-  "workspaces": ["packages/*", "backend", "frontend", "e2e"],
+  "workspaces": ["packages/*", "backend", "frontend", "e2e", "benchmark"],
   "scripts": {
     "dev": "concurrently --kill-others --names backend,frontend \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build --workspaces --if-present",
@@ -14,7 +14,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "test:e2e": "npm run build && npm run e2e -w e2e"
+    "test:e2e": "npm run build && npm run e2e -w e2e",
+    "benchmark": "npm run build && npm run benchmark -w benchmark --"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
