@@ -5,6 +5,8 @@
 ├── .agents/
 │   ├── rules/              mandatory rules
 │   └── skills/             guides loaded by type of work
+├── .specify/
+│   └── memory/             project constitution
 ├── backend/
 │   ├── src/
 │   │   ├── routes/         HTTP protocol

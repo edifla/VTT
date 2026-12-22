@@ -4,6 +4,10 @@ Instructions for every coding agent and contributor working in this repository.
 
 VTT is a self-hosted virtual tabletop for Pathfinder 1e. The game master runs a Node.js server and players join from the browser. See [README.md](README.md) for the product scope.
 
+## Constitution
+
+The [constitution](.specify/memory/constitution.md) holds the project principles and prevails over every other rule here. Read it before writing a spec, a plan or code.
+
 ## Rules
 
 These rules are mandatory. Read all of them before writing or changing code.
@@ -26,7 +30,7 @@ Read the skill before starting the matching work. More than one may apply: a Rea
 
 ## Workflow
 
-1. Work from an approved spec. If the behavior changes, update the spec first.
+1. Work from an approved spec in `specs/`. If the behavior changes, update the spec first.
 2. Use one branch and one pull request per Jira issue, with the key in the branch name: `VTT-12-move-token`.
 3. Write the tests together with the code.
 4. Before calling a task done, run `npm run lint`, `npm run typecheck` and `npm test`, and fix every failure.

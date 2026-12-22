@@ -124,6 +124,7 @@ flowchart TB
 ```text
 .
 ├── .agents/           # regras e skills de desenvolvimento
+├── .specify/          # constituição do projeto
 ├── backend/           # servidor Node.js: rotas, serviços e dados
 ├── frontend/          # aplicação React e mapa em PixiJS
 ├── packages/
@@ -152,6 +153,8 @@ As regras de código, testes e estrutura estão em [AGENTS.md](AGENTS.md) e vale
 
 ## Roadmap
 
+Em andamento: [spec 001, mesa compartilhada](specs/001-mesa-compartilhada/spec.md).
+
 Os épicos da v1 são acompanhados no [projeto VTT no Jira](https://fofitispet.atlassian.net/jira/software/projects/VTT/boards/34/backlog) (acesso restrito).
 
 - [ ] **Núcleo e rede:** servidor, salas, permissões e sincronização
@@ -165,6 +168,8 @@ Os épicos da v1 são acompanhados no [projeto VTT no Jira](https://fofitispet.a
 - [ ] **Juiz de Regras:** servidor MCP e painel do mestre
 
 ## Princípios
+
+Resumo da [constituição do projeto](.specify/memory/constitution.md):
 
 1. PF1e primeiro, multi-sistema depois.
 2. Paridade com o Foundry é o piso; a inovação fica nos diferenciais.
