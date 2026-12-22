@@ -64,6 +64,14 @@ describe('getVisibilityPolygon', () => {
     expect(getArea(polygon)).toBeCloseTo(25, 3);
   });
 
+  it('keeps only the points where the outline turns', () => {
+    const walls = [createWall([12, 0], [12, SIZE]), createWall([12, 4], [12, 9]), createWall([5, 0], [9, 0])];
+
+    const polygon = getVisibilityPolygon(ORIGIN, { bounds: BOUNDS, walls });
+
+    expect(polygon).toHaveLength(4);
+  });
+
   it('finds the corner where two walls cross', () => {
     const walls = [createWall([12, 0], [12, SIZE]), createWall([0, 12], [SIZE, 12])];
 

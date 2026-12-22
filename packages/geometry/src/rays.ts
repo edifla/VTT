@@ -1,17 +1,19 @@
 import type { Point } from './types/Point.js';
 import type { Ray } from './types/Ray.js';
 import type { Segment } from './types/Segment.js';
-import { cross, moveAlong, subtract, TOLERANCE } from './vectors.js';
+import { moveAlong, subtract, TOLERANCE } from './vectors.js';
 
 function getHitDistance({ origin, direction }: Ray, { from, to }: Segment): number {
-  const wall = subtract(to, from);
-  const divisor = cross(direction, wall);
+  const wallX = to.x - from.x;
+  const wallY = to.y - from.y;
+  const divisor = direction.x * wallY - direction.y * wallX;
   if (Math.abs(divisor) <= TOLERANCE) return Infinity;
-  const offset = subtract(from, origin);
-  const distance = cross(offset, wall) / divisor;
-  const position = cross(offset, direction) / divisor;
-  const isHit = distance >= 0 && position >= -TOLERANCE && position <= 1 + TOLERANCE;
-  return isHit ? distance : Infinity;
+  const offsetX = from.x - origin.x;
+  const offsetY = from.y - origin.y;
+  const distance = (offsetX * wallY - offsetY * wallX) / divisor;
+  if (distance < 0) return Infinity;
+  const position = (offsetX * direction.y - offsetY * direction.x) / divisor;
+  return position >= -TOLERANCE && position <= 1 + TOLERANCE ? distance : Infinity;
 }
 
 export function castRay(ray: Ray, segments: readonly Segment[]): Point | null {

@@ -41,6 +41,7 @@
 │   ├── geometry/           pure functions for grid, walls, light and vision
 │   ├── eslint-config/      lint rules for the whole repository
 │   └── system-pf1e/        Pathfinder 1e rules and compendium
+├── benchmark/              lighting performance measurement (SC-004 and SC-007)
 ├── e2e/                    Playwright tests
 └── specs/                  one folder per feature
 ```

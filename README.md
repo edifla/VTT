@@ -45,6 +45,7 @@ Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example
 | `npm run typecheck` | Verifica os tipos |
 | `npm test` | Testes de unidade e integração, com cobertura |
 | `npm run test:e2e` | Testes no navegador; antes do primeiro uso, rode `npx playwright install chromium` |
+| `npm run benchmark` | Mede quadros por segundo e memória da iluminação; abre o Google Chrome por cerca de 1 minuto |
 
 ## Escopo da v1
 
@@ -155,6 +156,7 @@ Pastas que ainda não existem são criadas quando recebem o primeiro arquivo.
 │   ├── geometry/      # cálculos de grid, paredes, luz e visão
 │   ├── eslint-config/ # regras de lint
 │   └── system-pf1e/   # regras e compêndio de PF1e
+├── benchmark/         # medição de desempenho da iluminação
 ├── e2e/               # testes de ponta a ponta com Playwright
 └── specs/             # uma pasta por funcionalidade: spec, plano e tarefas
 ```
