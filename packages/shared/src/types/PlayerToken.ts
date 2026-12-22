@@ -9,6 +9,7 @@ export const playerTokenSchema = z.strictObject({
   imageUrl: localUrlSchema,
   position: gridPositionSchema,
   isMine: z.boolean(),
+  ownerId: z.never().exactOptional(),
 });
 
 export type PlayerToken = z.infer<typeof playerTokenSchema>;

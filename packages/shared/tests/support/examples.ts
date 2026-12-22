@@ -1,4 +1,14 @@
-import type { ClientMessage, GmToken, Light, PlayerToken, SceneInfo, ServerMessage, Wall } from '../../src/index.js';
+import type {
+  ClientMessage,
+  GmServerMessage,
+  GmToken,
+  Light,
+  PlayerServerMessage,
+  PlayerToken,
+  SceneInfo,
+  ServerMessage,
+  Wall,
+} from '../../src/index.js';
 
 export const WALL: Wall = { id: 'wall-1', from: { x: 5, y: 2 }, to: { x: 5, y: 6 } };
 
@@ -37,12 +47,24 @@ export const CLIENT_MESSAGES: ClientMessage[] = [
   { type: 'light.toggle', commandId: 'c4', lightId: 'light-1', isLit: false },
 ];
 
-export const SERVER_MESSAGES: ServerMessage[] = [
+export const COMMON_MESSAGES: Extract<PlayerServerMessage, GmServerMessage>[] = [
   { type: 'scene.loaded', scene: SCENE },
-  { type: 'view.updated', revision: 0, tokens: [PLAYER_TOKEN], lights: [TORCH] },
-  { type: 'view.updated', revision: 1, tokens: [GM_TOKEN], lights: [TORCH] },
-  { type: 'view.updated', revision: 2, tokens: [], lights: [] },
-  { type: 'presence.updated', participants: [{ id: 'player-1', name: 'Ana', isConnected: true }] },
   { type: 'command.accepted', commandId: 'c1' },
   { type: 'command.rejected', commandId: 'c1', reason: 'BLOCKED' },
+];
+
+export const PLAYER_MESSAGES: PlayerServerMessage[] = [
+  { type: 'view.updated', revision: 0, tokens: [PLAYER_TOKEN], lights: [TORCH] },
+];
+
+export const GM_MESSAGES: GmServerMessage[] = [
+  { type: 'view.updated', revision: 1, tokens: [GM_TOKEN], lights: [TORCH] },
+  { type: 'presence.updated', participants: [{ id: 'player-1', name: 'Ana', isConnected: true }] },
+];
+
+export const SERVER_MESSAGES: ServerMessage[] = [
+  ...COMMON_MESSAGES,
+  ...PLAYER_MESSAGES,
+  ...GM_MESSAGES,
+  { type: 'view.updated', revision: 2, tokens: [], lights: [] },
 ];

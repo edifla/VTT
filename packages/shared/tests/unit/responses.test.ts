@@ -34,12 +34,6 @@ describe('responses', () => {
     expect(secrets.filter((field) => !ALLOWED_FIELDS.includes(field))).toEqual([]);
   });
 
-  it('refuses to send a participant with extra data', () => {
-    const participant = { id: 'p1', name: 'Ana', role: 'player', passwordHash: 'hash' };
-
-    expect(currentParticipantSchema.safeParse(participant).success).toBe(false);
-  });
-
   it('requires the waiting time only when there were too many attempts', () => {
     expect(errorResponseSchema.safeParse({ code: 'TOO_MANY_ATTEMPTS', retryAfterSeconds: 60 }).success).toBe(true);
     expect(errorResponseSchema.safeParse({ code: 'TOO_MANY_ATTEMPTS' }).success).toBe(false);

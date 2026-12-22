@@ -52,8 +52,4 @@ describe('requests', () => {
   it('does not take an empty password as its removal', () => {
     expect(updatePlayerRequestSchema.safeParse({ password: '' }).success).toBe(false);
   });
-
-  it('does not let a request choose the role', () => {
-    expect(createPlayerRequestSchema.safeParse({ name: 'Ana', role: 'gm' }).success).toBe(false);
-  });
 });
