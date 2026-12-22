@@ -87,7 +87,7 @@ view  →  components, canvas, hooks  →  services
 - A type used by both backend and frontend goes in `packages/shared/src/types`. Do not duplicate it.
 - Movement, light and vision calculations go in `packages/geometry`, so that the server and the browser reach the same result.
 - `packages` never imports from `backend` or `frontend`.
-- Each package follows the same `src` and `tests` layout. Its `package.json` exports the source under the `@vtt/source` condition, used by type checking, tests and Vite, and the build under the default one, used by Node.js.
+- Each package follows the same `src` and `tests` layout. Its `package.json` exports the source under the `@vtt/source` condition, used by type checking, tests, Vite and the backend `dev` script, and the build under the default one, used by Node.js.
 
 ## Types
 
