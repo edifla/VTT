@@ -22,6 +22,14 @@ describe('coding practices', () => {
     expect(broken).toContain(rule);
   });
 
+  it('rejects two files that import each other', async () => {
+    const codeImportedByServer = "export { app } from './server.js';";
+
+    const broken = await findBrokenRules(codeImportedByServer, 'backend/src/app.ts');
+
+    expect(broken).toEqual(['import-x/no-cycle']);
+  });
+
   it('ignores comments that try to disable a rule', async () => {
     const code = '/* eslint-disable no-console */\nexport function run(): void { console.log("hi"); }';
 

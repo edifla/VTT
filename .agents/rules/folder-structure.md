@@ -16,7 +16,7 @@
 │   │   ├── services/       business rules and application behavior
 │   │   ├── data/           data, queries and external APIs
 │   │   ├── types/          one file per type
-│   │   ├── config/         environment variables, logger and shutdown
+│   │   ├── config/         environment variables, logger, startup failure and shutdown
 │   │   ├── app.ts          assembles the HTTP server
 │   │   └── server.ts       entry point
 │   └── tests/
@@ -56,7 +56,7 @@ Create a folder only when its first file exists.
 | `services` | Applies rules and permissions, coordinates `data` | Know about HTTP, status codes or sockets |
 | `data` | Reads and writes JSON worlds, runs queries, calls external APIs such as the rules MCP server | Make business decisions |
 | `types` | Declares types | Contain logic |
-| `config` | Reads the environment, exposes the logger, shuts the server down | Contain business rules |
+| `config` | Reads the environment, exposes the logger, reports startup failures, shuts the server down | Contain business rules |
 
 Dependencies point in one direction:
 
