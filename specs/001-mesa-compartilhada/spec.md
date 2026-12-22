@@ -27,7 +27,7 @@ O mestre inicia o servidor na própria máquina, define sua senha e cadastra cad
 4. **Dado** uma senha incorreta, **quando** alguém tenta entrar, **então** o acesso é negado com uma mensagem clara.
 5. **Dado** uma pessoa sem cadastro, **quando** ela abre o endereço da mesa, **então** não consegue entrar e é orientada a pedir o cadastro ao mestre.
 6. **Dado** um jogador conectado, **quando** ele tenta usar uma ação de mestre, **então** o servidor recusa.
-7. **Dado** um jogador conectado, **quando** o mestre remove o cadastro dele, **então** ele é desconectado e seus tokens voltam ao mestre.
+7. **Dado** um jogador conectado, **quando** o mestre remove o cadastro dele, **então** ele é desconectado, e seus tokens continuam no mapa, sob controle do mestre.
 
 ---
 
@@ -99,6 +99,8 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 1. **Dado** um token movido e a tocha apagada, **quando** o servidor é encerrado e reiniciado, **então** a posição e a tocha estão como antes.
 2. **Dado** um jogador conectado, **quando** a conexão cai, **então** ele vê um aviso e não consegue mover tokens até reconectar.
 3. **Dado** que a conexão voltou, **quando** o jogador é reconectado, **então** ele mantém nome e token e recebe o estado atual da cena.
+4. **Dado** um jogador que saiu da mesa, **quando** os demais olham a cena, **então** o token dele continua no mapa, na mesma posição, e o mestre pode movê-lo.
+5. **Dado** esse jogador ausente, **quando** ele entra de novo, **então** controla o mesmo token, na posição em que o token estiver.
 
 ### Casos de borda
 
@@ -154,6 +156,7 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - **FR-021**: As senhas NÃO PODEM ser guardadas em formato legível, e tentativas repetidas de entrada DEVEM ser limitadas.
 - **FR-022**: Um movimento bloqueado NÃO PODE deslocar o token em nenhuma tela. Durante o arraste, apenas uma marca de destino acompanha o cursor, e o token só se move depois de o servidor aceitar.
 - **FR-023**: O mestre DEVE poder mover tokens através de paredes, sem atalho nem confirmação.
+- **FR-024**: Os tokens DEVEM permanecer no mapa, na mesma posição e com o mesmo dono, enquanto o jogador estiver desconectado. As regras de visão continuam valendo para eles.
 
 ### Entidades principais
 
@@ -199,3 +202,4 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - **Como o jogador entra?** O mestre cadastra cada jogador antes, como no Foundry.
 - **O mestre atravessa paredes?** Sim, livremente.
 - **O que acontece quando a parede bloqueia o token?** O movimento não acontece: o token nem sai do lugar.
+- **O que acontece com o token de um jogador offline?** Permanece no mapa, e o mestre pode movê-lo.
