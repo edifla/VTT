@@ -19,7 +19,9 @@ A pull request is **critical** when it touches any of these:
 - Server startup and shutdown, or CI
 - Agent instructions: `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` or `.specify/memory/constitution.md`
 
-When in doubt, treat it as critical. In spec 001, every task is critical except T03 and T14. The criteria above prevail over this list: if the diff of T03 or T14 meets one of them, it is critical too.
+A pull request that changes only screens, components or drawing in the browser is **not** critical, even when it shows a password field or hides part of the map: the server already decides what is allowed and what is sent. If it also changes the server, a shared contract or `packages/geometry`, the criteria above apply.
+
+In spec 001, T03, T08, T11 and T14 are expected to go to Haiku and all others to Opus. The diff prevails over this list. When in doubt, treat it as critical.
 
 ## Flow
 
