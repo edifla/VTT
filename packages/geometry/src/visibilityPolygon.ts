@@ -4,9 +4,10 @@ import type { Bounds } from './types/Bounds.js';
 import type { Point } from './types/Point.js';
 import type { Segment } from './types/Segment.js';
 import type { SightArea } from './types/SightArea.js';
-import { getDistance, subtract, TOLERANCE } from './vectors.js';
+import { cross, getDistance, subtract, TOLERANCE } from './vectors.js';
 
 const ANGLE_STEP = 1e-6;
+const SMALLEST_TURN = 1e-7;
 
 function getEdges({ topLeft, bottomRight }: Bounds): Segment[] {
   const topRight = { x: bottomRight.x, y: topLeft.y };
@@ -43,11 +44,20 @@ function removeRepeated(points: readonly Point[]): Point[] {
   });
 }
 
+function removeAligned(points: readonly Point[]): Point[] {
+  return points.filter((point, index) => {
+    const previous = points.at(index - 1) ?? point;
+    const next = points.at((index + 1) % points.length) ?? point;
+    const turn = cross(subtract(point, previous), subtract(next, point));
+    return Math.abs(turn) > SMALLEST_TURN * getDistance(previous, point) * getDistance(point, next);
+  });
+}
+
 export function getVisibilityPolygon(origin: Point, { bounds, walls }: SightArea): Point[] {
   const edges = getEdges(bounds);
   const obstacles = [...edges.filter((edge) => !isOnSegment(edge, origin)), ...walls];
   const points = getAngles(origin, getCorners([...edges, ...walls])).map(
     (angle) => castRay({ origin, direction: { x: Math.cos(angle), y: Math.sin(angle) } }, obstacles) ?? origin,
   );
-  return removeRepeated(points);
+  return removeAligned(removeRepeated(points));
 }
