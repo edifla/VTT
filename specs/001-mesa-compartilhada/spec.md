@@ -13,18 +13,21 @@ Entregar a primeira fatia jogável do VTT, do servidor à tela. Ela é pequena d
 
 ### História 1 - Entrar na mesma mesa (Prioridade: P1)
 
-O mestre inicia o servidor na própria máquina, abre a mesa no navegador e envia um convite. O jogador abre o convite, informa seu nome e entra na mesma cena.
+O mestre inicia o servidor na própria máquina, define sua senha e cadastra cada jogador. O jogador abre o endereço da mesa, escolhe seu nome na lista e entra na mesma cena.
 
 **Por que esta prioridade**: sem participantes conectados, nada mais pode ser demonstrado.
 
-**Teste independente**: iniciar o servidor, abrir a mesa como mestre em um navegador e entrar pelo convite em outro. Os dois veem a mesma cena e a lista de participantes.
+**Teste independente**: iniciar o servidor, cadastrar um jogador como mestre e entrar como esse jogador em outro navegador. Os dois veem a mesma cena, e o mestre vê o jogador conectado.
 
 **Cenários de aceite**:
 
-1. **Dado** que o servidor acabou de iniciar, **quando** o mestre abre o endereço de mestre, **então** ele vê a cena de exemplo e um convite para copiar.
-2. **Dado** um convite válido, **quando** o jogador informa um nome e confirma, **então** ele entra como jogador e aparece na lista de participantes do mestre.
-3. **Dado** um convite inválido, **quando** alguém tenta entrar, **então** o acesso é negado com uma mensagem que orienta a pedir um novo convite ao mestre.
-4. **Dado** um jogador com o convite, **quando** ele tenta usar uma ação de mestre, **então** o servidor recusa.
+1. **Dado** um servidor iniciado pela primeira vez, **quando** o mestre o abre na própria máquina, **então** ele precisa definir uma senha de mestre antes de continuar.
+2. **Dado** o mestre na mesa, **quando** ele cadastra um jogador com nome e senha opcional, **então** o nome aparece na lista da tela de entrada.
+3. **Dado** um jogador cadastrado, **quando** ele escolhe seu nome e informa a senha correta, se houver, **então** entra como jogador, e o mestre o vê conectado.
+4. **Dado** uma senha incorreta, **quando** alguém tenta entrar, **então** o acesso é negado com uma mensagem clara.
+5. **Dado** uma pessoa sem cadastro, **quando** ela abre o endereço da mesa, **então** não consegue entrar e é orientada a pedir o cadastro ao mestre.
+6. **Dado** um jogador conectado, **quando** ele tenta usar uma ação de mestre, **então** o servidor recusa.
+7. **Dado** um jogador conectado, **quando** o mestre remove o cadastro dele, **então** ele é desconectado e seus tokens voltam ao mestre.
 
 ---
 
@@ -55,11 +58,13 @@ A cena tem uma parede. Ela impede a passagem do token do jogador e esconde o que
 
 **Cenários de aceite**:
 
-1. **Dado** um token do jogador ao lado da parede, **quando** ele tenta atravessá-la, **então** o movimento é recusado e o token continua na posição original.
+1. **Dado** um token do jogador ao lado da parede, **quando** ele arrasta para um destino do outro lado, **então** o destino é marcado como bloqueado e o token não sai do lugar.
 2. **Dado** um token do mestre atrás da parede, **quando** o jogador olha a cena, **então** ele não vê esse token.
 3. **Dado** o mesmo token, **quando** os dados recebidos pelo navegador do jogador são inspecionados, **então** não há nenhuma informação sobre ele.
 4. **Dado** que o token do jogador contorna a parede, **quando** passa a ter linha de visão para uma área iluminada, **então** o token que está nela aparece.
-5. **Dado** qualquer token, **quando** o mestre o move através da parede, **então** o movimento é aceito.
+5. **Dado** o mesmo token, **quando** o jogador usa a seta na direção da parede, **então** o token não se move.
+6. **Dado** um movimento bloqueado, **quando** ele é tentado, **então** nenhum outro participante vê o token se mexer.
+7. **Dado** qualquer token, **quando** o mestre o move através da parede, **então** o movimento é aceito.
 
 ---
 
@@ -100,10 +105,12 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - **Movimento simultâneo:** se mestre e jogador movem o mesmo token, vale a ordem de chegada ao servidor, e os dois terminam vendo a mesma posição.
 - **Fora do mapa:** soltar um token fora dos limites cancela o movimento.
 - **Quadrado ocupado:** tokens podem dividir o mesmo quadrado nesta fatia.
-- **Nome repetido:** o segundo jogador com o mesmo nome é avisado e escolhe outro.
-- **Duas abas do mesmo jogador:** as duas mostram a mesma cena, como um único participante.
+- **Nome repetido:** o mestre não consegue cadastrar dois jogadores com o mesmo nome.
+- **Jogador já conectado:** o nome aparece como em uso e não pode ser escolhido em outro navegador.
+- **Duas abas no mesmo navegador:** as duas mostram a mesma cena, como um único participante.
+- **Jogador sem senha:** o mestre é avisado, no cadastro, de que qualquer pessoa com o endereço pode entrar com aquele nome.
 - **Jogador sem token:** ele entra, vê a cena escura e um aviso de que o mestre ainda não lhe entregou um token.
-- **Tentativa de atravessar parede ainda não vista:** o movimento é recusado sem revelar o que há do outro lado.
+- **Parede ainda não vista:** o token não se move, e a interface não revela o que há do outro lado.
 - **Encerramento inesperado:** se a máquina do mestre desligar durante uma gravação, a última versão íntegra da cena é preservada.
 
 ## Requisitos
@@ -113,9 +120,9 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 **Acesso**
 
 - **FR-001**: O sistema DEVE permitir que o mestre inicie a mesa na própria máquina e que os demais entrem apenas com o navegador.
-- **FR-002**: O sistema DEVE gerar um convite difícil de adivinhar, separado do acesso de mestre.
-- **FR-003**: O acesso de mestre NÃO PODE ser obtido a partir do convite de jogador.
-- **FR-004**: O jogador DEVE informar um nome único na mesa, com 1 a 30 caracteres.
+- **FR-002**: O mestre DEVE poder cadastrar, renomear e remover jogadores, cada um com nome único de 1 a 30 caracteres e senha opcional.
+- **FR-003**: O acesso de mestre DEVE exigir senha, definida no primeiro uso e apenas a partir da máquina do servidor.
+- **FR-004**: Somente jogadores cadastrados DEVEM conseguir entrar, escolhendo o próprio nome e informando a senha, se houver.
 - **FR-005**: O mestre DEVE ver quem está conectado.
 
 **Tokens**
@@ -138,14 +145,20 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 
 **Continuidade**
 
-- **FR-018**: O sistema DEVE guardar a posição dos tokens, a quem pertencem e o estado da tocha, e restaurá-los ao reiniciar.
+- **FR-018**: O sistema DEVE guardar os jogadores cadastrados, a posição dos tokens, a quem pertencem e o estado da tocha, e restaurá-los ao reiniciar.
 - **FR-019**: O sistema DEVE avisar o participante sobre a perda de conexão e reconectá-lo sozinho, com a mesma identidade.
 - **FR-020**: Ações feitas sem conexão DEVEM ser bloqueadas, e não guardadas para depois.
 
+**Complementos**
+
+- **FR-021**: As senhas NÃO PODEM ser guardadas em formato legível, e tentativas repetidas de entrada DEVEM ser limitadas.
+- **FR-022**: Um movimento bloqueado NÃO PODE deslocar o token em nenhuma tela. Durante o arraste, apenas uma marca de destino acompanha o cursor, e o token só se move depois de o servidor aceitar.
+- **FR-023**: O mestre DEVE poder mover tokens através de paredes, sem atalho nem confirmação.
+
 ### Entidades principais
 
-- **Mesa**: a sessão aberta pelo mestre. Tem um convite, participantes e uma cena.
-- **Participante**: pessoa conectada. Tem nome, papel (mestre ou jogador) e situação da conexão.
+- **Mesa**: a sessão aberta pelo mestre. Tem participantes cadastrados e uma cena.
+- **Participante**: pessoa cadastrada. Tem nome, senha (opcional para jogadores), papel (mestre ou jogador) e situação da conexão.
 - **Cena**: o mapa em jogo. Tem dimensões em quadrados, tokens, paredes e luzes.
 - **Token**: peça sobre o mapa. Tem nome, imagem, posição e, opcionalmente, o jogador a quem foi entregue.
 - **Parede**: segmento entre dois pontos do mapa.
@@ -153,7 +166,7 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 
 ## Critérios de sucesso
 
-- **SC-001**: Um jogador com o convite entra na mesa em menos de 30 segundos, sem instalar nada.
+- **SC-001**: Um jogador cadastrado entra na mesa em menos de 30 segundos, sem instalar nada.
 - **SC-002**: Em rede local, 95% dos movimentos aparecem para os demais em até 200 ms.
 - **SC-003**: Com 1 mestre e 5 jogadores conectados, todos veem o mesmo estado após 100 movimentos seguidos.
 - **SC-004**: Uma cena de teste de 100×100 quadrados com 20 luzes se mantém a 60 quadros por segundo em um notebook médio enquanto um token se move.
@@ -169,7 +182,7 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - Visão na penumbra e visão no escuro. Todos os tokens têm visão normal.
 - Portas, janelas e outros tipos de parede.
 - Medição de distância e contagem de diagonais.
-- Senhas, contas de usuário e várias mesas ao mesmo tempo.
+- Recuperação de senha, papéis além de mestre e jogador e várias mesas ao mesmo tempo.
 
 ## Premissas
 
@@ -179,10 +192,10 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - A cena de exemplo tem um mapa, uma parede, uma tocha e pelo menos dois tokens.
 - O "notebook médio" do SC-004 será definido no plano, com modelo e configuração.
 
-## Decisões a confirmar
+## Esclarecimentos
 
-| Tema | Proposta nesta spec | Alternativa |
-| --- | --- | --- |
-| Entrada do jogador | Convite único da mesa, e o jogador escolhe o nome | O mestre cadastra cada jogador antes, como no Foundry |
-| Mestre e paredes | O mestre atravessa paredes livremente | O mestre também é bloqueado, com um atalho para ignorar |
-| Movimento bloqueado | O token volta à posição original | O token para no último quadrado antes da parede |
+### 2026-12-22
+
+- **Como o jogador entra?** O mestre cadastra cada jogador antes, como no Foundry.
+- **O mestre atravessa paredes?** Sim, livremente.
+- **O que acontece quando a parede bloqueia o token?** O movimento não acontece: o token nem sai do lugar.
