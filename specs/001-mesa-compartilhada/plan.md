@@ -82,8 +82,18 @@ A marca de destino só indica bloqueio quando a parede está em área que o joga
 ### Luz e visão
 
 - **Servidor:** testa 5 pontos de cada token (o centro e um perto de cada canto). O token é visível se algum ponto estiver ao alcance de uma luz acesa e na linha de visão tanto dessa luz quanto de um token do jogador. Os próprios tokens são sempre visíveis.
-- **Navegador:** desenha os polígonos de luz em uma textura e os de visão em outra. A área visível é o cruzamento das duas. A textura das luzes só é refeita quando uma luz muda, então mover um token recalcula apenas a visão dele.
+- **Navegador:** desenha os polígonos de luz em uma textura e os de visão em outra. A área visível é o cruzamento das duas. A textura das luzes só é refeita quando uma luz muda ou o mapa é deslocado ou ampliado, então mover um token recalcula apenas a visão dele.
 - **Mestre:** não tem restrição de visão. A escuridão aparece como sombra translúcida.
+
+### Memória
+
+A meta é funcionar com 8 GB, em que o sistema e outros programas já ocupam boa parte. Em vídeo integrado, as texturas também usam a memória comum.
+
+- **Imagem do mapa:** no máximo 8192 pixels de lado. Nesse limite, uma única imagem ocupa cerca de 256 MB depois de aberta.
+- **Texturas de luz e visão:** têm o tamanho da tela, e não o do mapa, e podem usar metade da resolução.
+- **Imagens de token:** reduzidas a no máximo 512 pixels de lado, e carregadas uma vez mesmo quando vários tokens usam a mesma.
+- **Limpeza:** texturas e polígonos são liberados ao trocar de cena ou sair da mesa.
+- **Quadros:** o mapa só é redesenhado quando algo muda ou está sendo animado, o que também poupa bateria.
 
 ### Acesso
 
@@ -127,7 +137,7 @@ O mapa em canvas não é lido por leitores de tela. O `TokenPanel` lista os toke
 
 **Limite:** a exceção vale só para esta spec. Portas secretas e outros elementos escondidos não podem usá-la: a spec que os criar deve fazer o servidor omiti-los.
 
-**Aprovação:** aprovar este plano aprova a exceção.
+**Aprovação:** dada pelo dono do projeto em 2026-12-22.
 
 ## Testes
 
@@ -137,15 +147,18 @@ O mapa em canvas não é lido por leitores de tela. O `TokenPanel` lista os toke
 | Integração | Rotas e WebSocket com pasta temporária, acesso negado, gravação interrompida, mensagens sem dados ocultos |
 | E2E | Um percurso para cada história da spec, com um navegador por participante |
 
-O SC-004 é medido por um comando próprio, em uma máquina com placa de vídeo. O GitHub Actions não serve para essa medição.
+O SC-004 e o SC-007 são medidos por um comando próprio, na máquina de referência. O GitHub Actions não serve para essa medição.
 
-**Notebook de referência (proposta):** processador Intel Core i5 de 12ª geração, vídeo integrado Iris Xe, 16 GB de memória, tela 1920×1080 e Chrome atual.
+**Máquina de referência:** 8 GB de memória, processador Intel Core i5 de 8ª geração, vídeo integrado UHD 620, tela 1920×1080 e Chrome atual. A memória foi definida pelo dono do projeto; o processador e o vídeo são uma suposição, típica de notebooks com essa memória.
+
+A medição roda com o servidor e o navegador na mesma máquina, que é a situação do mestre.
 
 ## Riscos
 
 | Risco | Resposta |
 | --- | --- |
-| A iluminação não atinge 60 quadros por segundo | Protótipo na T03. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
+| A iluminação não atinge 60 quadros por segundo na máquina de referência | Protótipo na T03. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
+| O uso de memória passa da meta em 8 GB | Medir na T03 e na T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
 | Diferença entre a visão do servidor e a do navegador | Mesma geometria nos dois lados, com testes de casos de borda |
 | Uma biblioteca não funcionar no Node.js 26 | Verificar na T01. A alternativa é o Node.js 24 LTS |
 | Perda de dados em queda de energia | Gravação atômica e backups; perda máxima de 250 ms de mudanças |

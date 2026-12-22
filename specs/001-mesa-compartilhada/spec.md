@@ -172,9 +172,10 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - **SC-001**: Um jogador cadastrado entra na mesa em menos de 30 segundos, sem instalar nada.
 - **SC-002**: Em rede local, 95% dos movimentos aparecem para os demais em até 200 ms.
 - **SC-003**: Com 1 mestre e 5 jogadores conectados, todos veem o mesmo estado após 100 movimentos seguidos.
-- **SC-004**: Uma cena de teste de 100×100 quadrados com 20 luzes se mantém a 60 quadros por segundo em um notebook médio enquanto um token se move.
+- **SC-004**: Uma cena de teste de 100×100 quadrados com 20 luzes se mantém a 60 quadros por segundo em um notebook com 8 GB de memória enquanto um token se move.
 - **SC-005**: Em nenhum teste o navegador do jogador recebe dados de um token que ele não vê.
 - **SC-006**: Após reiniciar o servidor, 100% das posições e o estado da tocha são restaurados.
+- **SC-007**: Na mesma cena de teste, após 30 minutos de uso, a aba do navegador ocupa até 1 GB de memória e o servidor até 300 MB, sem crescimento contínuo.
 
 ## Fora desta spec
 
@@ -193,7 +194,7 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - Todos usam uma versão recente de um navegador de computador. Celular e tablet ficam para depois.
 - O alcance da tocha segue o PF1e: 6 m de luz normal e mais 6 m de penumbra, com quadrados de 1,5 m.
 - A cena de exemplo tem um mapa, uma parede, uma tocha e pelo menos dois tokens.
-- O "notebook médio" do SC-004 será definido no plano, com modelo e configuração.
+- O VTT deve funcionar em máquinas com 8 GB de memória, inclusive a do mestre, que roda o servidor e o navegador ao mesmo tempo. O modelo de referência está no plano.
 
 ## Esclarecimentos
 
@@ -203,3 +204,5 @@ O mestre encerra o servidor e, ao abri-lo de novo, encontra a cena como deixou. 
 - **O mestre atravessa paredes?** Sim, livremente.
 - **O que acontece quando a parede bloqueia o token?** O movimento não acontece: o token nem sai do lugar.
 - **O que acontece com o token de um jogador offline?** Permanece no mapa, e o mestre pode movê-lo.
+- **Qual é a máquina mínima?** Um computador com 8 GB de memória, tanto para jogadores quanto para o mestre.
+- **O navegador do jogador pode receber o mapa inteiro?** Sim, somente nesta fatia, conforme a exceção registrada no plano.
