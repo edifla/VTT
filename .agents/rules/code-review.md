@@ -19,7 +19,7 @@ A pull request is **critical** when it touches any of these:
 - Server startup and shutdown, or CI
 - Agent instructions: `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` or `.specify/memory/constitution.md`
 
-A pull request that changes only screens, components or drawing in the browser is **not** critical, even when it shows a password field or hides part of the map: the server already decides what is allowed and what is sent. If it also changes the server, a shared contract or `packages/geometry`, the criteria above apply.
+A pull request that changes only `frontend/` or `e2e/` is **not** critical, even when it shows a password field or hides part of the map: the server decides what is allowed and which tokens are sent. In spec 001 the browser receives the whole map, so the reviewer must also check that the interface does not reveal areas or walls that the player has not seen. If it also changes the server, a shared contract or `packages/geometry`, the criteria above apply.
 
 In spec 001, T03, T08, T11 and T14 are expected to go to Haiku and all others to Opus. The diff prevails over this list. When in doubt, treat it as critical.
 

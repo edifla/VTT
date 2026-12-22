@@ -16,7 +16,8 @@
 │   │   ├── services/       business rules and application behavior
 │   │   ├── data/           data, queries and external APIs
 │   │   ├── types/          one file per type
-│   │   ├── config/         environment variables and logger
+│   │   ├── config/         environment variables, logger and shutdown
+│   │   ├── app.ts          assembles the HTTP server
 │   │   └── server.ts       entry point
 │   └── tests/
 │       ├── unit/
@@ -38,6 +39,7 @@
 ├── packages/
 │   ├── shared/             types and contracts used by backend and frontend
 │   ├── geometry/           pure functions for grid, walls, light and vision
+│   ├── eslint-config/      lint rules for the whole repository
 │   └── system-pf1e/        Pathfinder 1e rules and compendium
 ├── e2e/                    Playwright tests
 └── specs/                  one folder per feature
@@ -54,7 +56,7 @@ Create a folder only when its first file exists.
 | `services` | Applies rules and permissions, coordinates `data` | Know about HTTP, status codes or sockets |
 | `data` | Reads and writes JSON worlds, runs queries, calls external APIs such as the rules MCP server | Make business decisions |
 | `types` | Declares types | Contain logic |
-| `config` | Reads the environment, exposes the logger | Contain business rules |
+| `config` | Reads the environment, exposes the logger, shuts the server down | Contain business rules |
 
 Dependencies point in one direction:
 

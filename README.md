@@ -2,16 +2,17 @@
 
 Mesa virtual (virtual tabletop) self-hosted, feita para **Pathfinder 1e**. O mestre roda o servidor na própria máquina e os jogadores entram pelo navegador, no mesmo modelo do Foundry VTT.
 
-> **Status: em especificação.** Ainda não há código executável neste repositório. Tudo o que está descrito abaixo é o escopo planejado da v1.
+> **Status: em desenvolvimento.** A base do projeto já roda, mas ainda não há mesa para jogar. Tudo o que está descrito abaixo é o escopo planejado da v1.
 
 ## Sumário
 
 - [Diferenciais](#diferenciais)
+- [Como executar](#como-executar)
 - [Escopo da v1](#escopo-da-v1)
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
 - [Stack](#stack)
-- [Estrutura planejada do repositório](#estrutura-planejada-do-repositório)
+- [Estrutura do repositório](#estrutura-do-repositório)
 - [Como o projeto é desenvolvido](#como-o-projeto-é-desenvolvido)
 - [Roadmap](#roadmap)
 - [Princípios](#princípios)
@@ -24,6 +25,26 @@ Mesa virtual (virtual tabletop) self-hosted, feita para **Pathfinder 1e**. O mes
 - **Desenho à mão dentro do VTT.** O jogador pode desenhar o personagem sobre um gabarito e manter a troca visual de equipamento.
 - **Luz, visão e névoa nativas.** Sem depender de módulos que conflitam entre si.
 - **Juiz de Regras.** Assistente de regras de PF1e com IA, opcional e exclusivo do mestre.
+
+## Como executar
+
+Requer [Node.js](https://nodejs.org) 26 ou mais recente.
+
+```bash
+npm ci
+npm run build
+npm start
+```
+
+Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example` para `.env` e altere `PORT`.
+
+| Comando | Uso |
+| --- | --- |
+| `npm run dev` | Desenvolvimento, com atualização automática, em `http://localhost:5173` |
+| `npm run lint` | Verifica os padrões de código |
+| `npm run typecheck` | Verifica os tipos |
+| `npm test` | Testes de unidade e integração, com cobertura |
+| `npm run test:e2e` | Testes no navegador; antes do primeiro uso, rode `npx playwright install chromium` |
 
 ## Escopo da v1
 
@@ -119,7 +140,9 @@ flowchart TB
 | Testes | Vitest e Playwright, com cobertura mínima de 80% |
 | Regras com IA | RAG exposto como servidor MCP |
 
-## Estrutura planejada do repositório
+## Estrutura do repositório
+
+Pastas que ainda não existem são criadas quando recebem o primeiro arquivo.
 
 ```text
 .
@@ -130,12 +153,13 @@ flowchart TB
 ├── packages/
 │   ├── shared/        # tipos compartilhados
 │   ├── geometry/      # cálculos de grid, paredes, luz e visão
+│   ├── eslint-config/ # regras de lint
 │   └── system-pf1e/   # regras e compêndio de PF1e
 ├── e2e/               # testes de ponta a ponta com Playwright
 └── specs/             # uma pasta por funcionalidade: spec, plano e tarefas
 ```
 
-O detalhe de cada pasta está em [folder-structure.md](.agents/rules/folder-structure.md). As instruções de instalação e execução entram aqui junto com a primeira versão executável.
+O detalhe de cada pasta está em [folder-structure.md](.agents/rules/folder-structure.md).
 
 ## Como o projeto é desenvolvido
 
