@@ -1,24 +1,17 @@
-import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { createServer } from 'vite';
 import { createReport } from '../src/report.ts';
 import type { BenchmarkResult } from '../src/types/BenchmarkResult.ts';
+import { readOptions } from './options.ts';
 import { getProcessMemoryMb } from './processMemory.ts';
 import { startServer } from './server.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCREEN = { width: 1920, height: 1080 };
-const DEFAULT_SECONDS = '30';
-
-const { values: options } = parseArgs({
-  options: {
-    seconds: { type: 'string', default: DEFAULT_SECONDS },
-    browser: { type: 'string' },
-    headless: { type: 'boolean', default: false },
-  },
-});
+const ARGUMENTS_START = 2;
+const options = readOptions(process.argv.slice(ARGUMENTS_START));
 
 async function getBrowserMemoryMb(browser: Browser, type: string): Promise<number> {
   const session = await browser.newBrowserCDPSession();
@@ -30,13 +23,13 @@ async function getBrowserMemoryMb(browser: Browser, type: string): Promise<numbe
 
 async function openBrowser(): Promise<Browser> {
   const location = options.browser ? { executablePath: options.browser } : { channel: 'chrome' };
-  return chromium.launch({ ...location, headless: options.headless });
+  return chromium.launch({ ...location, headless: options.isHeadless });
 }
 
 async function measurePage(page: Page, address: string): Promise<BenchmarkResult> {
   await page.goto(address);
   await page.waitForFunction(() => 'runBenchmark' in window);
-  return page.evaluate<BenchmarkResult, number>('(seconds) => window.runBenchmark(seconds)', Number(options.seconds));
+  return page.evaluate<BenchmarkResult>(`window.runBenchmark(${options.seconds})`);
 }
 
 const vite = await createServer({ root: ROOT, server: { port: 0 } });
