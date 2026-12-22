@@ -93,6 +93,8 @@ view  →  components, canvas, hooks  →  services
 
 One file per type, named after the type. This includes component props.
 
+In `packages/shared`, that file exports the Zod schema and the type inferred from it. All schemas are strict: unknown fields are rejected, on the way in and on the way out.
+
 ```text
 types/
 ├── Character.ts
