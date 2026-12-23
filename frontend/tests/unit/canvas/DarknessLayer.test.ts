@@ -63,6 +63,22 @@ describe('DarknessLayer', () => {
     expect(render).toHaveBeenCalledTimes(4);
   });
 
+  it('hides everything out of light and sight from a player', () => {
+    layer.showWholeScene(false);
+
+    expect(layer.view.children).toMatchObject([{ alpha: 1, visible: true }, { alpha: 1, visible: true }]);
+  });
+
+  it('gives the GM a translucent shade and no limit of sight', () => {
+    layer.showWholeScene(true);
+
+    const [light, sight] = layer.view.children;
+
+    expect(light?.alpha).toBeGreaterThan(0);
+    expect(light?.alpha).toBeLessThan(1);
+    expect(sight?.visible).toBe(false);
+  });
+
   it('releases its textures', () => {
     const [light] = layer.view.children;
 

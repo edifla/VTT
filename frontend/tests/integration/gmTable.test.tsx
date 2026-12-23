@@ -45,6 +45,20 @@ describe('table of the GM', () => {
     expect(await screen.findByText(text)).toBeDefined();
   });
 
+  it.each([
+    { isLit: true, action: 'Apagar Tocha', text: 'Tocha: luz apagada.' },
+    { isLit: false, action: 'Acender Tocha', text: 'Tocha: luz acesa.' },
+  ])('uses "$action" to change the torch for everyone', async ({ isLit, action, text }) => {
+    FakeSocket.last.receive({ type: 'view.updated', revision: 1, tokens: GM_TOKENS, lights: [{ ...TORCH, isLit }] });
+
+    await userEvent.click(await screen.findByRole('button', { name: action }));
+    const { commandId } = FakeSocket.last.sent[0] as { commandId: string };
+    FakeSocket.last.receive({ type: 'command.accepted', commandId });
+
+    expect(FakeSocket.last.sent).toMatchObject([{ type: 'light.toggle', lightId: 'torch', isLit: !isLit }]);
+    expect(await screen.findByText(text)).toBeDefined();
+  });
+
   it('explains when the browser cannot draw the map, and keeps the list working', async () => {
     expect(await screen.findByText(/não conseguiu desenhar o mapa/)).toBeDefined();
     expect(screen.getByRole('button', { name: /Goblin/ })).toBeDefined();

@@ -12,7 +12,7 @@ export class ShadeTexture {
   private readonly texture: RenderTexture;
 
   constructor({ width, height }: ScreenSize) {
-    this.texture = RenderTexture.create({ width: width * RESOLUTION, height: height * RESOLUTION });
+    this.texture = RenderTexture.create({ width: width * RESOLUTION, height: height * RESOLUTION, dynamic: true });
     this.sprite = new Sprite({ texture: this.texture, blendMode: 'multiply', width, height });
   }
 

@@ -11,7 +11,7 @@ function at(column: number, row: number): { x: number; y: number } {
 }
 
 function createDrawing() {
-  return { resize: vi.fn(), showScene: vi.fn(), showTokens: vi.fn(), showMarker: vi.fn(), moveCamera: vi.fn() };
+  return { resize: vi.fn(), showScene: vi.fn(), showTokens: vi.fn(), showMarker: vi.fn(), showLights: vi.fn(), showSight: vi.fn(), moveCamera: vi.fn() };
 }
 
 describe('MapController', () => {

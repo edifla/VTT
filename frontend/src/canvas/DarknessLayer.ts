@@ -6,6 +6,8 @@ import type { TextureRenderer } from '../types/TextureRenderer';
 import { createLightShape, createSightShape } from './lightShapes';
 import { ShadeTexture } from './ShadeTexture';
 
+const GM_SHADE = 0.6;
+
 function isSameCamera(a: Camera, b: Camera | null): boolean {
   return a.x === b?.x && a.y === b.y && a.zoom === b.zoom;
 }
@@ -22,6 +24,11 @@ export class DarknessLayer {
     this.light = new ShadeTexture(screen);
     this.sight = new ShadeTexture(screen);
     this.view = new Container({ children: [this.light.sprite, this.sight.sprite] });
+  }
+
+  showWholeScene(isWholeSceneVisible: boolean): void {
+    this.light.sprite.alpha = isWholeSceneVisible ? GM_SHADE : 1;
+    this.sight.sprite.visible = !isWholeSceneVisible;
   }
 
   setLights({ lights, walls }: Surroundings): void {
