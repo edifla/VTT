@@ -11,6 +11,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "@fastify/cookie": "11.1.6",
     "@fastify/static": "11.0.0",
     "@vtt/geometry": "0.0.0",
     "@vtt/shared": "0.0.0",
