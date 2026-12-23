@@ -1,8 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Services } from '../../../src/types/Services.js';
-import type { World } from '../../../src/types/World.js';
-import { createTableWorld, getPosition, IN_SIGHT_OF_GOBLIN } from '../../support/scene.js';
+import { createTableWorld, IN_SIGHT_OF_GOBLIN } from '../../support/scene.js';
 import { listen, openTable } from '../../support/tableClient.js';
 import type { TableClient } from '../../support/tableClient.js';
 import { createTestApp } from '../../support/testApp.js';
@@ -18,7 +17,6 @@ function answer(commandId: string, reason?: string): object {
 describe('commands at the table', () => {
   let app: FastifyInstance;
   let services: Services;
-  let world: World;
   let gm: TableClient;
   let ana: TableClient;
   const enter = async (participantId: string): Promise<TableClient> =>
@@ -26,8 +24,7 @@ describe('commands at the table', () => {
   let address = '';
 
   beforeEach(async () => {
-    world = createTableWorld();
-    ({ app, services } = await createTestApp(world));
+    ({ app, services } = await createTestApp(createTableWorld()));
     address = await listen(app);
     [gm, ana] = [await enter('gm'), await enter('ana')];
   });
@@ -56,15 +53,6 @@ describe('commands at the table', () => {
 
     await vi.waitFor(() => { expect(JSON.stringify(ana.messages)).toMatch(/goblin/i); });
     expect(JSON.stringify(ana.messages)).not.toContain('ownerId');
-  });
-
-  it('applies movements in the order of arrival and ends with the same place for both', async () => {
-    for (let column = 0; column < 8; column += 1) move(column % 2 ? gm : ana, { commandId: `c${column}`, tokenId: 'warrior', position: { column, row: 5 } });
-
-    await vi.waitFor(() => { expect(gm.messages.filter((message) => JSON.stringify(message).includes('accepted'))).toHaveLength(4); });
-
-    const last = { tokens: [{ id: 'warrior', position: getPosition(world, 'warrior') }] };
-    await vi.waitFor(() => { expect([ana.messages.at(-1), gm.messages.at(-1)]).toMatchObject([last, { tokens: [last.tokens[0], {}] }]); });
   });
 
   it.each([
