@@ -11,7 +11,7 @@ export const EXISTING_FILES = {
   logger: 'backend/src/config/logger.ts',
   environment: 'backend/src/config/environment.ts',
   test: 'backend/tests/unit/logger.test.ts',
-  component: 'frontend/src/view/HomeView.tsx',
+  component: 'frontend/src/view/AppView.tsx',
 };
 
 export async function findBrokenRules(code: string, filePath = EXISTING_FILES.source): Promise<string[]> {
