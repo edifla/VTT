@@ -1,3 +1,4 @@
+import { logger } from '../../src/config/logger.js';
 import { openWorld, saveWorld } from '../../src/data/worldData.js';
 import type { World } from '../../src/types/World.js';
 
@@ -9,6 +10,14 @@ export async function openTestWorld(worldsPath: string): Promise<World> {
   return world;
 }
 
+async function saveOrReport(world: World): Promise<void> {
+  try {
+    await saveWorld(world);
+  } catch (error) {
+    logger.error('Could not finish the writes of a test world before the cleanup', error);
+  }
+}
+
 export async function finishWrites(): Promise<void> {
-  await Promise.allSettled(opened.splice(0).map(saveWorld));
+  await Promise.all(opened.splice(0).map(saveOrReport));
 }
