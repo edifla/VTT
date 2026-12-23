@@ -77,6 +77,16 @@ describe('MapController', () => {
     },
   );
 
+  it('drags the token of the player when a token of someone else is on top', () => {
+    controller.update({ ...INPUT, tokens: [WARRIOR, { ...GOBLIN, position: WARRIOR.position }] });
+    controller.press(at(7, 4));
+    controller.drag(at(8, 4));
+
+    controller.release();
+
+    expect(actions.onMove).toHaveBeenCalledExactlyOnceWith('warrior', { column: 8, row: 4 });
+  });
+
   it('lets the GM drag any token', () => {
     controller.update({ ...INPUT, isGm: true });
     controller.press(at(12, 4));

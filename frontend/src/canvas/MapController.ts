@@ -38,8 +38,9 @@ export class MapController {
   press(point: Point): void {
     if (!this.input) return;
     const { tokens, isGm } = this.input;
-    const token = findTokenAt(toSceneUnits(this.camera, point), tokens);
-    if (!token || !canMoveToken(token, isGm)) {
+    const movableTokens = tokens.filter((token) => canMoveToken(token, isGm));
+    const token = findTokenAt(toSceneUnits(this.camera, point), movableTokens);
+    if (!token) {
       this.gesture = { type: 'camera', last: point };
       return;
     }
