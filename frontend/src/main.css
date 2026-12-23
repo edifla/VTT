@@ -1,1 +1,29 @@
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/700.css";
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Alegreya Sans", system-ui, sans-serif;
+  --color-dark: #16242a;
+  --color-dim: #22363d;
+  --color-lit: #315058;
+  --color-line: #6d8f96;
+  --color-chalk: #eef4f1;
+  --color-mist: #b9ccce;
+  --color-torch: #f5bd4f;
+  --color-ember: #ffb3a1;
+}
+
+@utility bg-torchlight {
+  background-color: var(--color-dark);
+  background-image:
+    linear-gradient(to right, rgb(238 244 241 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(238 244 241 / 7%) 1px, transparent 1px),
+    radial-gradient(
+      circle at 5rem 5rem,
+      var(--color-lit) 20rem,
+      var(--color-dim) 20.1rem 40rem,
+      var(--color-dark) 40.1rem
+    );
+  background-size: 5rem 5rem, 5rem 5rem, auto;
+}
