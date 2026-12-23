@@ -49,8 +49,8 @@ export class PlayerService {
       name: name ?? current.name,
       passwordHash: passwordHash === undefined ? current.passwordHash : passwordHash,
     };
-    replaceParticipant(this.world, changed);
     if (changed.passwordHash !== current.passwordHash) this.sessions.endAll(id);
+    replaceParticipant(this.world, changed);
     return this.describe(changed);
   }
 

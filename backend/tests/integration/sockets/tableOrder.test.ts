@@ -9,6 +9,8 @@ import { listen, openTable } from '../../support/tableClient.js';
 import type { TableClient } from '../../support/tableClient.js';
 import { createTestApp } from '../../support/testApp.js';
 
+const ARRIVAL_CHECK = { interval: 1 };
+
 type Movement = Extract<ClientMessage, { type: 'token.move' }>;
 
 function moveWarrior({ socket }: TableClient, commandId: string, position: Movement['position']): void {
@@ -57,11 +59,13 @@ describe('order of the commands at the table', () => {
     const arrived = recordArrivals(app);
 
     for (let column = 0; column < 8; column += 1) {
+      const count = arrived.length;
       moveWarrior(ana, `ana-${column}`, { column, row: 5 });
+      await vi.waitFor(() => { expect(arrived).toHaveLength(count + 1); }, ARRIVAL_CHECK);
       moveWarrior(gm, `gm-${column}`, { column, row: 6 });
+      await vi.waitFor(() => { expect(arrived).toHaveLength(count + 2); }, ARRIVAL_CHECK);
     }
 
-    await vi.waitFor(() => { expect(arrived).toHaveLength(16); });
     const [forAna, forGm] = [describeResults(arrived, 'ana'), describeResults(arrived, 'gm')];
     await vi.waitFor(() => { expect(ana.messages.slice(-forAna.length)).toMatchObject(forAna); });
     await vi.waitFor(() => { expect(gm.messages.slice(-forGm.length)).toMatchObject(forGm); });
