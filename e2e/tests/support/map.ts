@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 const COLUMNS = 20;
@@ -6,7 +7,9 @@ const ROWS = 15;
 type Square = { column: number; row: number };
 
 export async function findSquare(page: Page, { column, row }: Square): Promise<[number, number]> {
-  const box = await page.getByRole('img', { name: 'Mapa: Sala da tocha' }).boundingBox();
+  const map = page.getByRole('img', { name: 'Mapa: Sala da tocha' });
+  await expect(map).toHaveAttribute('aria-busy', 'false');
+  const box = await map.boundingBox();
   if (!box) throw new Error('The map is not on the screen');
   const size = Math.min(box.width / COLUMNS, box.height / ROWS);
   const left = box.x + (box.width - COLUMNS * size) / 2;

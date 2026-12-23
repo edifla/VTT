@@ -26,5 +26,5 @@ export function useMap(input: MapInput, actions: MapActions): MapView {
     };
   }, []);
   useEffect(() => { map?.update(input); }, [map, input]);
-  return { hostRef, hasFailed };
+  return { hostRef, isOpening: !map && !hasFailed, hasFailed };
 }
