@@ -34,7 +34,7 @@ flowchart LR
 
 ## Pontos de verificação
 
-1. **Antes da T11:** a iluminação atinge as metas de desempenho e memória na máquina de referência. Se não atingir, o plano é revisto antes de seguir. O protótipo da T03 já foi medido em uma máquina mais forte.
+1. **Antes de concluir a T14:** a iluminação atinge as metas de desempenho e memória na máquina de referência. Se não atingir, o plano é revisto. O protótipo da T03 já foi medido em uma máquina mais forte.
 2. **Depois da T08:** mestre e jogador entram na mesa pelo navegador.
 3. **Depois da T11:** os dois veem o mesmo token se mover, e a parede bloqueia.
 4. **Depois da T14:** a spec está completa.

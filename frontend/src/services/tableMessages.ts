@@ -1,0 +1,19 @@
+import type { GridPosition } from '@vtt/geometry';
+import type { CommandResult } from '../types/CommandResult';
+
+const REFUSALS: Record<Exclude<CommandResult, 'ACCEPTED'>, string> = {
+  BLOCKED: 'Movimento bloqueado.',
+  OUT_OF_BOUNDS: 'O token não pode sair do mapa.',
+  FORBIDDEN: 'Este token não é seu.',
+  NOT_AVAILABLE: 'Este token ou jogador não está mais disponível.',
+  INVALID_MESSAGE: 'Não foi possível concluir. Recarregue a página e tente de novo.',
+  DISCONNECTED: 'Sem conexão com o servidor. Nada mudou.',
+};
+
+export function describePosition({ column, row }: GridPosition): string {
+  return `coluna ${column + 1}, linha ${row + 1}`;
+}
+
+export function describeResult(result: CommandResult, success: string): string {
+  return result === 'ACCEPTED' ? success : REFUSALS[result];
+}

@@ -1,0 +1,54 @@
+import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { describePosition, describeResult } from '../services/tableMessages';
+import type { GridPosition } from '@vtt/geometry';
+import { getTokenButtonId } from '../services/tokenButton';
+import type { Table } from '../types/Table';
+import type { TableCommand } from '../types/TableCommand';
+import type { TokenControls } from '../types/TokenControls';
+import type { VisibleToken } from '../types/VisibleToken';
+
+const STEPS: Partial<Record<string, { column: number; row: number }>> = {
+  ArrowUp: { column: 0, row: -1 },
+  ArrowDown: { column: 0, row: 1 },
+  ArrowLeft: { column: -1, row: 0 },
+  ArrowRight: { column: 1, row: 0 },
+};
+
+function useCommandResult(execute: Table['execute']): [string, (command: TableCommand, success: string) => void] {
+  const [announcement, setAnnouncement] = useState('');
+  const isWaiting = useRef(false);
+  async function run(command: TableCommand, success: string): Promise<void> {
+    if (isWaiting.current) return;
+    isWaiting.current = true;
+    setAnnouncement('');
+    setAnnouncement(describeResult(await execute(command), success));
+    isWaiting.current = false;
+  }
+  return [announcement, (command, success) => void run(command, success)];
+}
+
+export function useTokenControls({ state: { view }, execute }: Table): TokenControls {
+  const [selectedId, select] = useState<string | null>(null);
+  const [announcement, run] = useCommandResult(execute);
+  function move(tokenId: string, position: GridPosition): void {
+    const name = view?.tokens.find(({ id }) => id === tokenId)?.name ?? '';
+    run({ type: 'token.move', tokenId, position }, `${name}: ${describePosition(position)}.`);
+  }
+  function assign({ id, name }: VisibleToken, ownerId: string | null): void {
+    const success = ownerId ? `${name} foi entregue ao jogador.` : `${name} voltou para o mestre.`;
+    run({ type: 'token.assign', tokenId: id, ownerId }, success);
+  }
+  function selectOnMap(tokenId: string): void {
+    select(tokenId);
+    document.getElementById(getTokenButtonId(tokenId))?.focus();
+  }
+  function handleKeyDown(event: KeyboardEvent): void {
+    const step = STEPS[event.key];
+    const token = view?.tokens.find(({ id }) => id === selectedId);
+    if (!step || !token) return;
+    event.preventDefault();
+    move(token.id, { column: token.position.column + step.column, row: token.position.row + step.row });
+  }
+  return { selectedId, announcement, select, selectOnMap, move, assign, handleKeyDown };
+}

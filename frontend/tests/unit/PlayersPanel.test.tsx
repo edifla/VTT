@@ -1,10 +1,10 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PlayersPanel } from '../../src/components/PlayersPanel';
 import { createPlayer, deletePlayer, fetchPlayers, updatePlayer } from '../../src/services/playerService';
 import { ServerError } from '../../src/services/ServerError';
 import { ANA_PLAYER, BIA_PLAYER } from '../support/participants';
+import { PlayersHarness } from '../support/PlayersHarness';
 
 vi.mock('../../src/services/playerService');
 
@@ -14,7 +14,7 @@ const onSessionOver = vi.fn(() => Promise.resolve());
 describe('PlayersPanel', () => {
   beforeEach(() => {
     vi.mocked(fetchPlayers).mockResolvedValue([ANA_PLAYER, BIA_PLAYER]);
-    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
+    render(<PlayersHarness onSessionOver={onSessionOver} />);
   });
 
   afterEach(() => {

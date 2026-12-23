@@ -1,6 +1,7 @@
 export { getSquareCenter, isInsideGrid, snapToGrid } from './grid.js';
 export { getLightLevel } from './light.js';
 export { isMovementBlocked } from './movement.js';
+export { isObstructionVisible } from './obstruction.js';
 export { isPointVisible, isSquareVisible } from './visibility.js';
 export { getVisibilityPolygon } from './visibilityPolygon.js';
 export type { Bounds } from './types/Bounds.js';

@@ -168,7 +168,7 @@ Medido em 2026-12-22 com `npm run benchmark`, em uma cena de 100×100 quadrados,
 
 Esta máquina é bem mais forte que a de referência, então o resultado **não comprova** o SC-004 nem o SC-007. No vídeo integrado, a imagem do mapa ocupa a memória comum, e o uso será maior.
 
-**Pendente:** medir em uma máquina com 8 GB de memória e vídeo integrado antes da T11. Por decisão do dono do projeto em 2026-12-22, as tarefas que não dependem da iluminação seguem enquanto isso.
+**Pendente:** medir em uma máquina com 8 GB de memória e vídeo integrado antes de concluir a T14. O dono do projeto não tem essa máquina e, em 2026-12-23, decidiu seguir com a T11 sem a medição. Ele aceitou o risco de refazer parte do desenho da luz se as metas não forem atingidas.
 
 A meta de 60 quadros por segundo é considerada atingida com média de pelo menos 58 e 95% dos quadros em até 20 ms.
 
@@ -176,8 +176,8 @@ A meta de 60 quadros por segundo é considerada atingida com média de pelo meno
 
 | Risco | Resposta |
 | --- | --- |
-| A iluminação não atinge 60 quadros por segundo na máquina de referência | Medir na máquina de referência antes da T11. Se falhar, reduzir a resolução das texturas de luz antes de mudar a tecnologia |
-| O uso de memória passa da meta em 8 GB | Medir antes da T11 e na T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
+| A iluminação não atinge 60 quadros por segundo na máquina de referência | Medir na máquina de referência antes de concluir a T14. A resolução das texturas de luz já é metade da tela e fica em um único valor. Se falhar, reduzi-la antes de mudar a tecnologia |
+| O uso de memória passa da meta em 8 GB | Medir antes de concluir a T14. Se passar, dividir a imagem do mapa em blocos e carregar só os visíveis |
 | Diferença entre a visão do servidor e a do navegador | Mesma geometria nos dois lados, com testes de casos de borda |
 | Uma biblioteca não funcionar no Node.js 26 | As da T01 funcionam. Verificar as demais ao instalar. A alternativa é o Node.js 24 LTS |
 | Perda de dados em queda de energia | Gravação atômica e backups; perda máxima de 250 ms de mudanças |

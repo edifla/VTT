@@ -22,7 +22,7 @@ describe('entering the table', () => {
     expect(screen.queryByLabelText('Senha')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Entrar na mesa' }));
 
-    expect(await screen.findByText(/Você entrou na mesa/)).toBeDefined();
+    expect(await screen.findByText(/Abrindo o mapa/)).toBeDefined();
     expect(readBodies(send, 'POST')).toEqual([{ participantId: 'ana' }]);
   });
 

@@ -1,16 +1,6 @@
 import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { GM_PASSWORD, setUpTable } from './support/participants.js';
 import { test } from './support/table.js';
-
-const GM_PASSWORD = 'tocha acesa';
-
-async function setUpTable(page: Page, setupAddress: string): Promise<void> {
-  await page.goto(setupAddress);
-  await page.getByLabel('Senha do mestre').fill(GM_PASSWORD);
-  await page.getByLabel('Repita a senha').fill(GM_PASSWORD);
-  await page.getByRole('button', { name: 'Definir senha e entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeVisible();
-}
 
 test('lets the GM register a player, who enters from another browser', async ({ page: gm, table, browser }) => {
   await setUpTable(gm, table.setupAddress);
@@ -30,7 +20,7 @@ test('lets the GM register a player, who enters from another browser', async ({ 
   await player.getByLabel('Senha').fill('vela');
   await player.getByRole('button', { name: 'Entrar na mesa' }).click();
 
-  await expect(player.getByText('Você entrou na mesa.')).toBeVisible();
+  await expect(player.getByRole('img', { name: 'Mapa: Sala da tocha' })).toBeVisible();
   await expect(player.getByRole('heading', { name: 'Jogadores' })).toBeHidden();
 });
 
@@ -54,7 +44,7 @@ test('works with the keyboard alone', async ({ page, table }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
 
-  await expect(page.getByText('Você entrou na mesa.')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Mapa: Sala da tocha' })).toBeVisible();
 });
 
 test('keeps the GM in after a reload and hides the code from the address', async ({ page, table }) => {
@@ -70,7 +60,7 @@ test('shows the GM who is at the table and ends the access of a removed player',
   await setUpTable(gm, table.setupAddress);
   await gm.getByLabel('Nome').fill('Ana');
   await gm.keyboard.press('Enter');
-  const ana = gm.getByRole('listitem').filter({ hasText: 'Ana' });
+  const ana = gm.getByRole('region', { name: 'Jogadores' }).getByRole('listitem');
   await expect(ana).toContainText('Fora da mesa');
   const player = await (await browser.newContext()).newPage();
   await player.goto(table.address);
