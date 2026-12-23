@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { describePosition, describeResult } from '../services/tableMessages';
 import type { GridPosition } from '@vtt/geometry';
+import type { Light } from '@vtt/shared';
 import { getTokenButtonId } from '../services/tokenButton';
 import type { Table } from '../types/Table';
 import type { TableCommand } from '../types/TableCommand';
@@ -39,6 +40,9 @@ export function useTokenControls({ state: { view }, execute }: Table): TokenCont
     const success = ownerId ? `${name} foi entregue ao jogador.` : `${name} voltou para o mestre.`;
     run({ type: 'token.assign', tokenId: id, ownerId }, success);
   }
+  function toggleLight({ id, name, isLit }: Light): void {
+    run({ type: 'light.toggle', lightId: id, isLit: !isLit }, `${name}: luz ${isLit ? 'apagada' : 'acesa'}.`);
+  }
   function selectOnMap(tokenId: string): void {
     select(tokenId);
     document.getElementById(getTokenButtonId(tokenId))?.focus();
@@ -50,5 +54,5 @@ export function useTokenControls({ state: { view }, execute }: Table): TokenCont
     event.preventDefault();
     move(token.id, { column: token.position.column + step.column, row: token.position.row + step.row });
   }
-  return { selectedId, announcement, select, selectOnMap, move, assign, handleKeyDown };
+  return { selectedId, announcement, select, selectOnMap, move, assign, toggleLight, handleKeyDown };
 }

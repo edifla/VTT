@@ -80,6 +80,11 @@ describe('table of the player', () => {
     expect(FakeSocket.last.sent).toMatchObject([{ position: { column: 3, row: 3 } }]);
   });
 
+  it('does not offer the lights to a player', () => {
+    expect(screen.queryByRole('heading', { name: 'Luzes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Tocha/ })).toBeNull();
+  });
+
   it('shows a token of someone else without any control', () => {
     expect(screen.getByText('Goblin')).toBeDefined();
     expect(screen.queryByRole('button', { name: /Goblin/ })).toBeNull();

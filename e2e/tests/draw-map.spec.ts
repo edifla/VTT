@@ -8,9 +8,9 @@ import { test } from './support/table.js';
 const START = { column: 7, row: 4 };
 const DESTINATION = { column: 5, row: 6 };
 const WARRIOR_BACKGROUND = { column: 6.7, row: 4 };
-const FLOOR_GREEN = 118;
+const FLOOR_GREEN = 83;
 const WARRIOR_GREEN = 86;
-const MARKED_FLOOR_GREEN = 156;
+const MARKED_FLOOR_GREEN = 131;
 const TOLERANCE = 3;
 
 async function readWarriorAndDestination(page: Page): Promise<number[]> {

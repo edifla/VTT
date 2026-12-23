@@ -6,6 +6,7 @@ import type { MapGesture } from '../types/MapGesture';
 import type { MapInput } from '../types/MapInput';
 import type { ScreenSize } from '../types/ScreenSize';
 import { fitCamera, moveCameraBy, toSceneUnits, zoomCameraAt } from './camera';
+import { areLightsEqual, getSightArea, getViewers } from './sceneLight';
 import { canMoveToken, createDropMarker, findTokenAt } from './dropTarget';
 
 export class MapController {
@@ -27,6 +28,7 @@ export class MapController {
     if (input.scene !== previous?.scene) this.drawing.showScene(input.scene);
     if (input.scene.id !== previous?.scene.id) this.fit();
     this.drawing.showTokens(input.tokens, input.selectedId);
+    this.updateLight(input, previous);
   }
 
   resize(screen: ScreenSize): void {
@@ -76,6 +78,12 @@ export class MapController {
 
   zoom(point: Point, factor: number): void {
     this.setCamera(zoomCameraAt(this.camera, point, factor));
+  }
+
+  private updateLight({ scene, tokens, lights, isGm }: MapInput, previous: MapInput | null): void {
+    const isSameScene = scene === previous?.scene;
+    if (!isSameScene || !areLightsEqual(lights, previous.lights)) this.drawing.showLights({ lights, walls: scene.walls }, isGm);
+    if (!isSameScene || tokens !== previous.tokens) this.drawing.showSight(getViewers(tokens), getSightArea(scene));
   }
 
   private fit(): void {
