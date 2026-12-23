@@ -94,6 +94,8 @@ Ignore, among others:
 - A criterion met in practice but not in its literal wording
 - Wording in a description, comment or message that does not mislead anyone
 
+This never excuses removing a protection that the spec or the plan requires, such as the atomic write or the write queue. Ignore only the rare case that remains with the protection in place.
+
 ## Findings
 
 Each finding has a severity, the file and line, the concrete failure and a suggested fix.
