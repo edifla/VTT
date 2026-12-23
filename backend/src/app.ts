@@ -1,12 +1,22 @@
 import { existsSync } from 'node:fs';
+import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import { fastify } from 'fastify';
 import type { FastifyInstance } from 'fastify';
 import { logger } from './config/logger.js';
+import { registerEntryRoutes } from './routes/entryRoutes.js';
+import { handleError } from './routes/errorHandler.js';
+import { registerSessionRoutes } from './routes/sessionRoutes.js';
+import { registerSetupRoutes } from './routes/setupRoutes.js';
 import type { ServerOptions } from './types/ServerOptions.js';
 
-export async function buildApp({ interfacePath }: ServerOptions): Promise<FastifyInstance> {
+export async function buildApp({ interfacePath, services }: ServerOptions): Promise<FastifyInstance> {
   const app = fastify();
+  app.setErrorHandler(handleError);
+  await app.register(fastifyCookie);
+  registerEntryRoutes(app, services);
+  registerSetupRoutes(app, services);
+  registerSessionRoutes(app, services);
   if (!existsSync(interfacePath)) {
     logger.error(`Interface not found at ${interfacePath}. Run "npm run build" to create it.`);
     return app;
