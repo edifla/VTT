@@ -13,6 +13,9 @@ const PLACES = {
   behindWall: { column: 13, row: 6 },
 };
 const BLACK = { bright: 'black', dim: 'black', outOfReach: 'black', shadowOfWall: 'black', behindWall: 'black' };
+const SEEN_BY_ANA = { ...BLACK, bright: 'bright', dim: 'dim' };
+const SEEN_BY_GM = { bright: 'bright', dim: 'dim', outOfReach: 'dark', shadowOfWall: 'dark', behindWall: 'dim' };
+const SCREENS = [{ change: 'grows', width: 1920, height: 1080 }, { change: 'shrinks', width: 1000, height: 600 }];
 const SHADES = [{ name: 'black', least: 0 }, { name: 'dark', least: 5 }, { name: 'dim', least: 53 }, { name: 'bright', least: 105 }];
 
 async function readShades(page: Page): Promise<Record<string, string | undefined>> {
@@ -31,9 +34,20 @@ async function openTable(gm: Page, browser: Browser, table: { address: string; s
 test('shows the player only what is lit and in sight, and the whole map to the GM', async ({ page: gm, table, browser }) => {
   const ana = await openTable(gm, browser, table);
 
-  await expect.poll(() => readShades(ana)).toEqual({ ...BLACK, bright: 'bright', dim: 'dim' });
-  await expect.poll(() => readShades(gm)).toEqual({
-    bright: 'bright', dim: 'dim', outOfReach: 'dark', shadowOfWall: 'dark', behindWall: 'dim',
+  await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
+  await expect.poll(() => readShades(gm)).toEqual(SEEN_BY_GM);
+});
+
+SCREENS.forEach(({ change, width, height }) => {
+  test(`keeps light and darkness in place when the screen ${change}`, async ({ page: gm, table, browser }) => {
+    const ana = await openTable(gm, browser, table);
+    await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
+    await expect.poll(() => readShades(gm)).toEqual(SEEN_BY_GM);
+
+    await Promise.all([ana, gm].map((page) => page.setViewportSize({ width, height })));
+
+    await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
+    await expect.poll(() => readShades(gm)).toEqual(SEEN_BY_GM);
   });
 });
 
