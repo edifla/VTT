@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { openWorld } from '../../src/data/worldData.js';
 import { GM } from '../support/participants.js';
 import { findFreePort } from '../support/findFreePort.js';
 import { useTemporaryFolder } from '../support/temporaryFolder.js';
+import { openTestWorld } from '../support/testWorld.js';
 
 describe('server shutdown', () => {
   const inFolder = useTemporaryFolder();
@@ -22,7 +22,7 @@ describe('server shutdown', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.stubEnv('PORT', String(await findFreePort()));
     vi.stubEnv('WORLDS_PATH', inFolder());
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     vi.doMock('../../src/data/worldData.js', async (importOriginal) => ({
       ...(await importOriginal<object>()),
       openWorld: () => Promise.resolve(world),
@@ -32,7 +32,7 @@ describe('server shutdown', () => {
 
     await app.close();
 
-    const reopened = await openWorld(inFolder());
+    const reopened = await openTestWorld(inFolder());
     expect(reopened.participants.get().participants).toEqual([GM]);
   });
 });

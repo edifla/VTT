@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { openWorld, saveWorld } from '../../../src/data/worldData.js';
+import { saveWorld } from '../../../src/data/worldData.js';
 import { createServices } from '../../../src/services/createServices.js';
 import { ANA, GM } from '../../support/participants.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 const inFolder = useTemporaryFolder();
 
@@ -12,7 +13,7 @@ function readSaved(file: string): string {
 }
 
 it('has the end of the sessions on disk before it stores the new password', async () => {
-  const world = await openWorld(inFolder());
+  const world = await openTestWorld(inFolder());
   const { players, sessions } = createServices(world);
   world.participants.set({ schemaVersion: 1, participants: [GM, ANA] });
   sessions.start({ participantId: 'ana', previousToken: undefined });

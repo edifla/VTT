@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import { findFreePort } from '../support/findFreePort.js';
 import { useTemporaryFolder } from '../support/temporaryFolder.js';
+import { registerServerWorlds } from '../support/testWorld.js';
 
 const ENVIRONMENT_FILE = fileURLToPath(new URL('../../../.env', import.meta.url));
 
@@ -15,6 +16,7 @@ describe('server', () => {
 
   beforeEach(() => {
     vi.resetModules();
+    registerServerWorlds();
     vi.stubEnv('WORLDS_PATH', inFolder());
     output = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

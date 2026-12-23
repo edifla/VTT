@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { openWorld } from '../../../src/data/worldData.js';
 import { ANA } from '../../support/participants.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
 import { createTestApp } from '../../support/testApp.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 describe('GET /world-assets', () => {
   const inFolder = useTemporaryFolder();
   const open = async () => {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [ANA, { ...ANA, id: 'gm', name: 'Mestre', role: 'gm', passwordHash: 'hash' }] });
     const { app, services } = await createTestApp(world);
     const cookies = { vtt_session: services.sessions.start({ participantId: 'ana', previousToken: undefined }) };
