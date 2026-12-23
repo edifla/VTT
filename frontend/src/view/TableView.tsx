@@ -1,24 +1,35 @@
-import { Button } from '../components/Button';
+import { useMemo } from 'react';
 import { ErrorMessage } from '../components/ErrorMessage';
-import { PlayersPanel } from '../components/PlayersPanel';
-import { useSubmission } from '../hooks/useSubmission';
+import { GmTools } from '../components/GmTools';
+import { MapCanvas } from '../components/MapCanvas';
+import { TableHeader } from '../components/TableHeader';
+import { TokenPanel } from '../components/TokenPanel';
 import { useTable } from '../hooks/useTable';
+import { useTokenControls } from '../hooks/useTokenControls';
 import type { TableViewProps } from '../types/TableViewProps';
 
 export function TableView({ participant: { name, role }, onLeave, onSessionOver }: TableViewProps) {
-  const { isPending, error, submit } = useSubmission();
   const table = useTable(onSessionOver);
+  const controls = useTokenControls(table);
+  const { scene, view, connectedIds, error } = table.state;
+  const { selectedId } = controls;
+  const isGm = role === 'gm';
+  const input = useMemo(
+    () => scene && view && { scene, tokens: view.tokens, lights: view.lights, isGm, selectedId },
+    [scene, view, isGm, selectedId],
+  );
+  const tokens = view?.tokens ?? [];
   return (
-    <div className="min-h-screen bg-dark text-lg text-chalk">
-      <header className="flex flex-wrap items-center gap-4 bg-dim px-6 py-3">
-        <h1 className="text-3xl font-bold text-torch">VTT</h1>
-        <p className="grow text-right">{name}</p>
-        <Button tone="quiet" isBusy={isPending} onClick={() => void submit(onLeave)}>Sair</Button>
-      </header>
-      <main className="mx-auto grid max-w-5xl gap-6 px-6 py-10">
-        <ErrorMessage text={error ?? table.error} />
-        {role === 'gm' ? <PlayersPanel connectedIds={table.connectedIds} onSessionOver={onSessionOver} /> : <p>Você entrou na mesa. O mapa ainda está em construção.</p>}
+    <div className="flex h-screen flex-col bg-dark text-lg text-chalk">
+      <TableHeader name={name} onLeave={onLeave} />
+      <main className="flex min-h-0 grow flex-col md:flex-row">
+        {input ? <MapCanvas input={input} onSelect={controls.selectOnMap} onMove={controls.move} /> : <p className="grow p-6">Abrindo o mapa…</p>}
+        <aside className="flex max-h-1/2 shrink-0 flex-col gap-10 overflow-y-auto border-line bg-dim p-6 max-md:border-t md:max-h-none md:w-96 md:border-l">
+          {error && <ErrorMessage text={error} />}
+          {isGm ? <GmTools tokens={tokens} controls={controls} connectedIds={connectedIds} onSessionOver={onSessionOver} /> : <TokenPanel tokens={tokens} controls={controls} players={null} />}
+        </aside>
       </main>
+      <p role="status" className="min-h-10 border-t border-line px-6 py-1">{controls.announcement}</p>
     </div>
   );
 }

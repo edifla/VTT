@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TableConnection } from '../../../src/services/tableConnection';
 import { FakeSocket } from '../../support/FakeSocket';
+import { createListeners } from '../../support/listeners';
 
-const LISTENERS = { onPresence: vi.fn(), onDisconnected: vi.fn(), onSessionOver: vi.fn(), onRefused: vi.fn() };
+const LISTENERS = createListeners();
 
 describe('address of the table', () => {
   afterEach(() => {

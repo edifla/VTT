@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableConnection } from '../../../src/services/tableConnection';
 import { FakeSocket } from '../../support/FakeSocket';
+import { createListeners } from '../../support/listeners';
 
 const PRESENCE = [{ id: 'ana', name: 'Ana', isConnected: true }];
 
 describe('TableConnection', () => {
-  const listeners = { onPresence: vi.fn(), onDisconnected: vi.fn(), onSessionOver: vi.fn(), onRefused: vi.fn() };
+  const listeners = createListeners();
 
   beforeEach(() => {
     vi.useFakeTimers();

@@ -2,9 +2,12 @@ import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
 export class FakeSocket extends EventTarget {
+  static readonly OPEN = 1;
   static sockets: FakeSocket[] = [];
   readonly address: string;
   isClosed = false;
+  readyState = 0;
+  readonly sent: unknown[] = [];
 
   constructor(address: string) {
     super();
@@ -27,7 +30,12 @@ export class FakeSocket extends EventTarget {
     this.isClosed = true;
   }
 
+  send(text: string): void {
+    this.sent.push(JSON.parse(text));
+  }
+
   open(): void {
+    this.readyState = FakeSocket.OPEN;
     act(() => { this.dispatchEvent(new Event('open')); });
   }
 

@@ -20,7 +20,7 @@ describe('session in the browser', () => {
 
     render(<AppView />);
 
-    expect(await screen.findByText(/Você entrou na mesa/)).toBeDefined();
+    expect(await screen.findByText(/Abrindo o mapa/)).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'Jogadores' })).toBeNull();
   });
 
