@@ -1,0 +1,71 @@
+import { randomUUID } from 'node:crypto';
+import type { CreatePlayerRequest, Player, UpdatePlayerRequest } from '@vtt/shared';
+import {
+  addParticipant, findParticipant, isNameTaken, listParticipants, removeParticipant, replaceParticipant,
+} from '../data/participantData.js';
+import type { StoredParticipant } from '../types/StoredParticipant.js';
+import type { World } from '../types/World.js';
+import { hashPassword } from './passwordService.js';
+import type { PresenceService } from './presenceService.js';
+import { RequestError } from './RequestError.js';
+import type { SessionService } from './sessionService.js';
+
+export class PlayerService {
+  private readonly world: World;
+  private readonly sessions: SessionService;
+  private readonly presence: PresenceService;
+
+  constructor(world: World, sessions: SessionService, presence: PresenceService) {
+    this.world = world;
+    this.sessions = sessions;
+    this.presence = presence;
+  }
+
+  list(): Player[] {
+    return listParticipants(this.world).filter(({ role }) => role === 'player').map((player) => this.describe(player));
+  }
+
+  async create({ name, password }: CreatePlayerRequest): Promise<Player> {
+    this.requireFreeName(name);
+    const passwordHash = password === undefined ? null : await hashPassword(password);
+    this.requireFreeName(name);
+    const player: StoredParticipant = { id: randomUUID(), name, role: 'player', passwordHash };
+    addParticipant(this.world, player);
+    return this.describe(player);
+  }
+
+  async update(id: string, { name, password }: UpdatePlayerRequest): Promise<Player> {
+    this.requirePlayer(id);
+    if (name !== undefined) this.requireFreeName(name, id);
+    const passwordHash = typeof password === 'string' ? await hashPassword(password) : password;
+    const current = this.requirePlayer(id);
+    if (name !== undefined) this.requireFreeName(name, id);
+    const changed = {
+      ...current,
+      name: name ?? current.name,
+      passwordHash: passwordHash === undefined ? current.passwordHash : passwordHash,
+    };
+    replaceParticipant(this.world, changed);
+    if (changed.passwordHash !== current.passwordHash) this.sessions.endAll(id);
+    return this.describe(changed);
+  }
+
+  remove(id: string): void {
+    this.requirePlayer(id);
+    removeParticipant(this.world, id);
+  }
+
+  private requirePlayer(id: string): StoredParticipant {
+    const participant = findParticipant(this.world, id);
+    if (participant?.role !== 'player') throw new RequestError({ code: 'PLAYER_NOT_FOUND' });
+    return participant;
+  }
+
+  private requireFreeName(name: string, ownerId?: string): void {
+    if (isNameTaken(this.world, name, ownerId)) throw new RequestError({ code: 'NAME_TAKEN' });
+  }
+
+  private describe({ id, name, passwordHash }: StoredParticipant): Player {
+    return { id, name, hasPassword: passwordHash !== null, isConnected: this.presence.isConnected(id) };
+  }
+}

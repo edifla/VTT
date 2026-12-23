@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import { logger } from './config/logger.js';
 import { registerEntryRoutes } from './routes/entryRoutes.js';
 import { handleError } from './routes/errorHandler.js';
+import { registerPlayerRoutes } from './routes/playerRoutes.js';
 import { registerSessionRoutes } from './routes/sessionRoutes.js';
 import { registerSetupRoutes } from './routes/setupRoutes.js';
 import type { ServerOptions } from './types/ServerOptions.js';
@@ -17,6 +18,7 @@ export async function buildApp({ interfacePath, services }: ServerOptions): Prom
   registerEntryRoutes(app, services);
   registerSetupRoutes(app, services);
   registerSessionRoutes(app, services);
+  await registerPlayerRoutes(app, services);
   if (!existsSync(interfacePath)) {
     logger.error(`Interface not found at ${interfacePath}. Run "npm run build" to create it.`);
     return app;

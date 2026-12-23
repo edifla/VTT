@@ -53,6 +53,10 @@ export class SessionService {
     saveSessions(this.world, this.listOthers(token));
   }
 
+  endAll(participantId: string): void {
+    saveSessions(this.world, listSessions(this.world).filter((session) => session.participantId !== participantId));
+  }
+
   private findSession(token: string | undefined): StoredSession | undefined {
     const tokenHash = hashToken(token);
     return listSessions(this.world).find((session) => session.tokenHash === tokenHash && isValid(session));
