@@ -14,6 +14,7 @@ import { worldFileSchema } from './schemas/worldFileSchema.js';
 import { removeUnfinished } from './unfinishedData.js';
 
 const WORLD_NAME = 'default';
+const ASSETS_FOLDER = 'assets';
 const WORLD_FILE = 'world.json';
 const SCENE_FILE = 'scene.json';
 const SESSIONS_FILE = 'sessions.json';
@@ -33,6 +34,7 @@ async function openDocument<T extends object>(
 
 async function openDocuments(worldPath: string): Promise<World> {
   return {
+    assetsPath: join(worldPath, ASSETS_FOLDER),
     participants: await openDocument({ path: join(worldPath, WORLD_FILE), schema: worldFileSchema }),
     scene: await openDocument({ path: join(worldPath, SCENE_FILE), schema: sceneFileSchema }),
     sessions: await openDocument({ path: join(worldPath, SESSIONS_FILE), schema: sessionsFileSchema }, NO_SESSIONS),

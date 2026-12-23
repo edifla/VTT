@@ -3,22 +3,26 @@ import type { CreatePlayerRequest, Player, UpdatePlayerRequest } from '@vtt/shar
 import {
   addParticipant, findParticipant, isNameTaken, listParticipants, removeParticipant, replaceParticipant,
 } from '../data/participantData.js';
+import type { PlayerServiceDependencies } from '../types/PlayerServiceDependencies.js';
 import type { StoredParticipant } from '../types/StoredParticipant.js';
 import type { World } from '../types/World.js';
 import { hashPassword } from './passwordService.js';
 import type { PresenceService } from './presenceService.js';
 import { RequestError } from './RequestError.js';
 import type { SessionService } from './sessionService.js';
+import type { ViewService } from './viewService.js';
 
 export class PlayerService {
   private readonly world: World;
   private readonly sessions: SessionService;
   private readonly presence: PresenceService;
+  private readonly views: ViewService;
 
-  constructor(world: World, sessions: SessionService, presence: PresenceService) {
+  constructor({ world, sessions, presence, views }: PlayerServiceDependencies) {
     this.world = world;
     this.sessions = sessions;
     this.presence = presence;
+    this.views = views;
   }
 
   list(): Player[] {
@@ -54,6 +58,7 @@ export class PlayerService {
     this.requirePlayer(id);
     this.sessions.endAll(id);
     removeParticipant(this.world, id);
+    this.views.refresh();
   }
 
   private requirePlayer(id: string): StoredParticipant {

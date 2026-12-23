@@ -41,16 +41,17 @@ describe('connection to the table', () => {
   it('shows the GM who is connected, and nothing to the player', async () => {
     const gm = await openTable(address, enter('gm'));
     const ana = await openTable(address, enter('ana'));
-    await vi.waitFor(() => { expect(gm.messages).toHaveLength(2); });
+    const listPresence = (): unknown[] => gm.messages.filter((message) => JSON.stringify(message).includes('presence'));
+    await vi.waitFor(() => { expect(listPresence()).toHaveLength(2); });
 
     ana.socket.close();
 
-    await vi.waitFor(() => { expect(gm.messages).toHaveLength(3); });
+    await vi.waitFor(() => { expect(listPresence()).toHaveLength(3); });
     const isAnaConnected = [false, true, false];
-    expect(gm.messages).toMatchObject(isAnaConnected.map((isConnected) => ({
+    expect(listPresence()).toMatchObject(isAnaConnected.map((isConnected) => ({
       type: 'presence.updated', participants: [{ id: 'gm', isConnected: true }, { id: 'ana', isConnected }],
     })));
-    expect(ana.messages).toEqual([]);
+    expect(JSON.stringify(ana.messages)).not.toContain('presence');
   });
 
   it('disconnects a player as soon as the GM removes the registration', async () => {

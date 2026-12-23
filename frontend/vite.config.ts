@@ -9,9 +9,10 @@ const REPOSITORY_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const { PORT = DEFAULT_PORT } = loadEnv(mode, REPOSITORY_ROOT, 'PORT');
+  const target = `http://localhost:${PORT}`;
   return {
     ...sourceConditions,
     plugins: [react(), tailwindcss()],
-    server: { proxy: { '/api': { target: `http://localhost:${PORT}`, ws: true } } },
+    server: { proxy: { '/api': { target, ws: true }, '/world-assets': { target } } },
   };
 });
