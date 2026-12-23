@@ -4,6 +4,7 @@ import fastifyStatic from '@fastify/static';
 import { fastify } from 'fastify';
 import type { FastifyInstance } from 'fastify';
 import { logger } from './config/logger.js';
+import { registerAssetRoutes } from './routes/assetRoutes.js';
 import { registerEntryRoutes } from './routes/entryRoutes.js';
 import { handleError } from './routes/errorHandler.js';
 import { registerPlayerRoutes } from './routes/playerRoutes.js';
@@ -21,6 +22,7 @@ export async function buildApp({ interfacePath, services }: ServerOptions): Prom
   registerSetupRoutes(app, services);
   registerSessionRoutes(app, services);
   await registerPlayerRoutes(app, services);
+  await registerAssetRoutes(app, services);
   if (!existsSync(interfacePath)) {
     logger.error(`Interface not found at ${interfacePath}. Run "npm run build" to create it.`);
     return app;

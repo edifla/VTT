@@ -27,6 +27,14 @@ export class PresenceService {
     if (wasConnected && !this.isConnected(connection.participantId)) this.tellGm();
   }
 
+  isActive(connection: TableConnection): boolean {
+    return this.connections.has(connection);
+  }
+
+  listConnections(): TableConnection[] {
+    return [...this.connections];
+  }
+
   isConnected(participantId: string): boolean {
     return [...this.connections].some((connection) => connection.participantId === participantId);
   }

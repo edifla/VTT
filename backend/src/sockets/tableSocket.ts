@@ -6,6 +6,7 @@ import { logger } from '../config/logger.js';
 import { readSessionToken } from '../routes/sessionCookie.js';
 import type { Services } from '../types/Services.js';
 import { startHeartbeat } from './heartbeat.js';
+import { handleMessage } from './messageRouter.js';
 import { isSameOrigin } from './origin.js';
 import { createTableConnection } from './tableConnection.js';
 
@@ -16,7 +17,13 @@ function closeAll(sockets: ReadonlySet<WebSocket>): void {
   setTimeout(() => { sockets.forEach((socket) => { socket.terminate(); }); }, CLOSE_WAIT_MS).unref();
 }
 
-function handleConnection(socket: WebSocket, request: FastifyRequest, { presence, sessions }: Services): void {
+function endAfterFailure(error: unknown, socket: WebSocket): void {
+  logger.error('A connection to the table failed', error);
+  socket.terminate();
+}
+
+function handleConnection(socket: WebSocket, request: FastifyRequest, services: Services): void {
+  const { presence, sessions, views } = services;
   if (!isSameOrigin(request.headers)) {
     socket.close(CLOSE_CODES.originNotAllowed);
     return;
@@ -29,16 +36,21 @@ function handleConnection(socket: WebSocket, request: FastifyRequest, { presence
   }
   const connection = createTableConnection(socket, participant, token);
   socket.once('close', () => { presence.disconnect(connection); });
+  socket.on('message', (data: Buffer) => {
+    try {
+      handleMessage(data.toString('utf8'), connection, services);
+    } catch (error) {
+      endAfterFailure(error, socket);
+    }
+  });
   presence.connect(connection);
+  views.welcome(connection);
 }
 
 export async function registerTableSocket(app: FastifyInstance, services: Services): Promise<void> {
   await app.register(fastifyWebsocket, {
     options: { maxPayload: LARGEST_MESSAGE_BYTES },
-    errorHandler(error, socket) {
-      logger.error('A connection to the table failed', error);
-      socket.terminate();
-    },
+    errorHandler: endAfterFailure,
     preClose(done) {
       closeAll(app.websocketServer.clients);
       done();
