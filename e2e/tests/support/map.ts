@@ -5,7 +5,7 @@ const ROWS = 15;
 
 type Square = { column: number; row: number };
 
-async function findSquare(page: Page, { column, row }: Square): Promise<[number, number]> {
+export async function findSquare(page: Page, { column, row }: Square): Promise<[number, number]> {
   const box = await page.getByRole('img', { name: 'Mapa: Sala da tocha' }).boundingBox();
   if (!box) throw new Error('The map is not on the screen');
   const size = Math.min(box.width / COLUMNS, box.height / ROWS);
