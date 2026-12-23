@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createConnection } from '../../support/connections.js';
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA, GM } from '../../support/participants.js';
 import { createTestApp } from '../../support/testApp.js';
@@ -14,7 +15,7 @@ describe('GET /api/entry', () => {
 
   it('lists who can enter, without the password hashes', async () => {
     const { app, services } = await createTestApp(createMemoryWorld([GM, ANA]));
-    services.presence.connect('ana');
+    services.presence.connect(createConnection('ana'));
 
     const response = await app.inject('/api/entry');
 

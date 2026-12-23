@@ -8,7 +8,7 @@ import { SetupService } from './setupService.js';
 
 export function createServices(world: World): Services {
   const sessions = new SessionService(world);
-  const presence = new PresenceService();
+  const presence = new PresenceService(world, sessions);
   return {
     sessions,
     presence,

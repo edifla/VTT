@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createServices } from '../../../src/services/createServices.js';
 import { hashPassword } from '../../../src/services/passwordService.js';
+import { createConnection } from '../../support/connections.js';
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA, GM } from '../../support/participants.js';
 
@@ -34,7 +35,7 @@ describe('requests at the same time', () => {
     const services = createServices(createMemoryWorld([{ ...ANA, passwordHash: await hashPassword('tocha') }]));
     const login = services.entry.login({ ...LOGIN, password: 'tocha' });
 
-    services.presence.connect('ana');
+    services.presence.connect(createConnection('ana'));
 
     await expect(login).rejects.toThrow('PLAYER_IN_USE');
   });

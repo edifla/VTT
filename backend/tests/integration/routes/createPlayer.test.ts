@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createConnection } from '../../support/connections.js';
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA, GM } from '../../support/participants.js';
 import { createPlayersApp } from '../../support/playersApp.js';
@@ -9,7 +10,7 @@ describe('creating and listing players', () => {
     const { request, services } = await createPlayersApp(
       createMemoryWorld([GM, ANA, { ...ANA, id: 'bia', name: 'Bia', passwordHash: 'hash' }]),
     );
-    services.presence.connect('bia');
+    services.presence.connect(createConnection('bia'));
 
     const response = await request('GET');
 

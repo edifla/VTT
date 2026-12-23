@@ -52,6 +52,7 @@ export class PlayerService {
 
   remove(id: string): void {
     this.requirePlayer(id);
+    this.sessions.endAll(id);
     removeParticipant(this.world, id);
   }
 

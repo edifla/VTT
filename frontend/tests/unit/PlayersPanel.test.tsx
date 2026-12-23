@@ -14,7 +14,7 @@ const onSessionOver = vi.fn(() => Promise.resolve());
 describe('PlayersPanel', () => {
   beforeEach(() => {
     vi.mocked(fetchPlayers).mockResolvedValue([ANA_PLAYER, BIA_PLAYER]);
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
   });
 
   afterEach(() => {
