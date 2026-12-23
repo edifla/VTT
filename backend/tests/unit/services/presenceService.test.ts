@@ -4,10 +4,10 @@ import { connectWithSession, createConnection } from '../../support/connections.
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA, GM } from '../../support/participants.js';
 
-function describePresence(gm: boolean, ana: boolean): object {
+function describePresence(gm: boolean, ana: boolean, anaName = 'Ana'): object {
   return {
     type: 'presence.updated',
-    participants: [{ id: 'gm', name: 'Mestre', isConnected: gm }, { id: 'ana', name: 'Ana', isConnected: ana }],
+    participants: [{ id: 'gm', name: 'Mestre', isConnected: gm }, { id: 'ana', name: anaName, isConnected: ana }],
   };
 }
 
@@ -24,6 +24,20 @@ describe('PresenceService', () => {
     services.presence.disconnect(ana);
 
     expect(gm.messages).toEqual([describePresence(true, false), describePresence(true, true), describePresence(true, false)]);
+    expect(ana.messages).toEqual([]);
+  });
+
+  it.each([
+    { change: { name: 'Bia' }, isConnected: true },
+    { change: { name: 'Bia', password: 'tocha' }, isConnected: false },
+  ])('tells the GM, and only the GM, the new name after $change', async ({ change, isConnected }) => {
+    const services = createServices(createMemoryWorld([GM, ANA]));
+    const gm = connectWithSession(services, 'gm');
+    const ana = connectWithSession(services, 'ana');
+
+    await services.players.update('ana', change);
+
+    expect(gm.messages.at(-1)).toEqual(describePresence(true, isConnected, 'Bia'));
     expect(ana.messages).toEqual([]);
   });
 

@@ -32,9 +32,11 @@ describe('access to /api/players', () => {
   });
 
   it('refuses a player before reading the content', async () => {
-    const { request } = await createPlayersApp(createMemoryWorld([GM, ANA]), 'ana');
+    const { app, services } = await createPlayersApp(createMemoryWorld([GM, ANA]));
+    const cookies = { vtt_session: services.sessions.start({ participantId: 'ana', previousToken: undefined }) };
+    const headers = { 'content-type': 'application/json' };
 
-    const response = await request('POST', '', { unknown: true });
+    const response = await app.inject({ method: 'POST', url: '/api/players', cookies, headers, payload: '{' });
 
     expect(response.statusCode).toBe(403);
   });

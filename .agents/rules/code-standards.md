@@ -265,5 +265,6 @@ const rulesClient = createRulesClient({ apiKey: environment.rulesApiKey });
 | Magic numbers | `@typescript-eslint/no-magic-numbers`, which accepts -1, 0 and 1 |
 | Function length in tests | `vtt/max-test-lines` (30), which skips `describe` |
 | Environment variables | `no-restricted-properties` for `process.env` |
+| Undeclared dependencies | `import-x/no-extraneous-dependencies` |
 
 Comments, blank lines inside functions and variable placement are checked in code review.

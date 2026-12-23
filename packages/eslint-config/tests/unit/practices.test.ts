@@ -30,6 +30,25 @@ describe('coding practices', () => {
     expect(broken).toEqual(['import-x/no-cycle']);
   });
 
+  it.each([
+    { reason: 'is not declared', code: "export { WebSocket } from 'react';", file: EXISTING_FILES.source },
+    { reason: 'is not declared, in a type', code: "export type { FC } from 'react';", file: EXISTING_FILES.source },
+    { reason: 'is only for development', code: "export { WebSocket } from 'ws';", file: EXISTING_FILES.source },
+    { reason: 'is not declared, in a test', code: "export { WebSocket } from 'react';", file: EXISTING_FILES.test },
+  ])('rejects a dependency that $reason', async ({ code, file }) => {
+    const broken = await findBrokenRules(code, file);
+
+    expect(broken).toContain('import-x/no-extraneous-dependencies');
+  });
+
+  it('allows development dependencies in tests, from the package or the repository', async () => {
+    const code = "export { WebSocket } from 'ws';\nexport { it } from 'vitest';";
+
+    const broken = await findBrokenRules(code, EXISTING_FILES.test);
+
+    expect(broken).toEqual([]);
+  });
+
   it('ignores comments that try to disable a rule', async () => {
     const code = '/* eslint-disable no-console */\nexport function run(): void { console.log("hi"); }';
 

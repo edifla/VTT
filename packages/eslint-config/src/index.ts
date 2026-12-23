@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import type { ConfigArray } from 'typescript-eslint';
+import { dependencies } from './configs/dependencies.ts';
 import { exceptions } from './configs/exceptions.ts';
 import { imports } from './configs/imports.ts';
 import { react } from './configs/react.ts';
@@ -17,6 +18,7 @@ export const config: ConfigArray = [
   { languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: REPOSITORY_ROOT } } },
   ...standards,
   ...imports,
+  ...dependencies,
   ...react,
   ...exceptions,
 ];

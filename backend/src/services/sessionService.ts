@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { findParticipant } from '../data/participantData.js';
-import { listSessions, saveSessions } from '../data/sessionData.js';
+import { flushSessions, listSessions, saveSessions } from '../data/sessionData.js';
 import type { SessionStart } from '../types/SessionStart.js';
 import type { StoredParticipant } from '../types/StoredParticipant.js';
 import type { StoredSession } from '../types/StoredSession.js';
@@ -60,6 +60,11 @@ export class SessionService {
 
   endAll(participantId: string): void {
     this.replaceAll(listSessions(this.world).filter((session) => session.participantId !== participantId));
+  }
+
+  async endAllOnDisk(participantId: string): Promise<void> {
+    this.endAll(participantId);
+    await flushSessions(this.world);
   }
 
   private replaceAll(sessions: StoredSession[]): void {

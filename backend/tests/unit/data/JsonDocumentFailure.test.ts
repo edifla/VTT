@@ -37,6 +37,17 @@ describe('JsonDocument failures', () => {
     expect(write).toHaveBeenLastCalledWith('scene.json', { turn: 1 });
   });
 
+  it('tries again when a write requested by someone else fails', async () => {
+    write.mockRejectedValueOnce(new Error('disk full'));
+    document.set({ turn: 1 });
+    await expect(document.flush()).rejects.toThrow('disk full');
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(write).toHaveBeenLastCalledWith('scene.json', { turn: 1 });
+  });
+
   it('keeps the newest version when an older write fails', async () => {
     write.mockImplementationOnce(() => {
       document.set({ turn: 2 });

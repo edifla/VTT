@@ -15,6 +15,7 @@ Definidos uma única vez em `packages/shared`. O servidor valida toda entrada, e
 | `POST /api/players` | Mestre | `{ name, password? }` | `201` com o jogador |
 | `PATCH /api/players/:id` | Mestre | `{ name?, password? }` | `200` com o jogador |
 | `DELETE /api/players/:id` | Mestre | | `204` |
+| `GET /world-assets/*` | Participante | | `200` com a imagem, ou `401 NOT_AUTHENTICATED` sem sessão |
 
 Em `PATCH`, `password: null` remove a senha, e a ausência do campo a mantém.
 
@@ -52,7 +53,7 @@ Endereço: `/api/table`, autenticado pelo cookie de sessão. Cada mensagem é um
 | --- | --- | --- |
 | `scene.loaded` | Ao conectar | `scene: { id, name, columns, rows, backgroundUrl, walls }` |
 | `view.updated` | Ao conectar e quando a visão do participante muda | `revision`, `tokens`, `lights` |
-| `presence.updated` | Só para o mestre, quando alguém entra ou sai | `participants: [{ id, name, isConnected }]` |
+| `presence.updated` | Só para o mestre, quando alguém entra, sai ou muda de nome | `participants: [{ id, name, isConnected }]` |
 | `command.accepted` | Comando aplicado | `commandId` |
 | `command.rejected` | Comando recusado | `commandId`, `reason` |
 
