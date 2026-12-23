@@ -48,7 +48,7 @@ export class PresenceService {
     }
   }
 
-  private tellGm(): void {
+  tellGm(): void {
     const message = this.describe();
     for (const connection of this.connections) {
       if (connection.isGm) connection.send(message);

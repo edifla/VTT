@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../../src/config/logger.js';
 import { createBackup } from '../../../src/data/backupData.js';
@@ -20,6 +20,16 @@ describe('backup cleanup', () => {
     const backup = createBackup(inFolder(), ['world.json', 'missing.json']);
 
     await expect(backup).rejects.toThrow('missing.json');
+    expect(await readdir(inFolder('backups'))).toEqual([]);
+  });
+
+  it('leaves nothing behind when the finished copy cannot be put in place', async () => {
+    await writeFile(inFolder('world.json'), 'content');
+    vi.mocked(rename).mockRejectedValueOnce(new Error('ENOSPC'));
+
+    const backup = createBackup(inFolder(), ['world.json']);
+
+    await expect(backup).rejects.toThrow('ENOSPC');
     expect(await readdir(inFolder('backups'))).toEqual([]);
   });
 

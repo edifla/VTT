@@ -39,18 +39,16 @@ export class PlayerService {
   }
 
   async update(id: string, { name, password }: UpdatePlayerRequest): Promise<Player> {
-    this.requirePlayer(id);
-    if (name !== undefined) this.requireFreeName(name, id);
+    this.requireChangeable(id, name);
     const passwordHash = typeof password === 'string' ? await hashPassword(password) : password;
-    const current = this.requirePlayer(id);
-    if (name !== undefined) this.requireFreeName(name, id);
-    const changed = {
-      ...current,
-      name: name ?? current.name,
-      passwordHash: passwordHash === undefined ? current.passwordHash : passwordHash,
-    };
-    if (changed.passwordHash !== current.passwordHash) this.sessions.endAll(id);
+    const { passwordHash: previousHash } = this.requireChangeable(id, name);
+    const isPasswordChanged = passwordHash !== undefined && passwordHash !== previousHash;
+    if (isPasswordChanged) await this.sessions.endAllOnDisk(id);
+    const current = this.requireChangeable(id, name);
+    const changed = { ...current, name: name ?? current.name, ...(isPasswordChanged && { passwordHash }) };
+    if (isPasswordChanged) this.sessions.endAll(id);
     replaceParticipant(this.world, changed);
+    if (changed.name !== current.name) this.presence.tellGm();
     return this.describe(changed);
   }
 
@@ -65,6 +63,12 @@ export class PlayerService {
     const participant = findParticipant(this.world, id);
     if (participant?.role !== 'player') throw new RequestError({ code: 'PLAYER_NOT_FOUND' });
     return participant;
+  }
+
+  private requireChangeable(id: string, name: string | undefined): StoredParticipant {
+    const player = this.requirePlayer(id);
+    if (name !== undefined) this.requireFreeName(name, id);
+    return player;
   }
 
   private requireFreeName(name: string, ownerId?: string): void {

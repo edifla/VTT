@@ -8,3 +8,7 @@ export function listSessions({ sessions }: World): readonly StoredSession[] {
 export function saveSessions({ sessions }: World, kept: StoredSession[]): void {
   sessions.set({ ...sessions.get(), sessions: kept });
 }
+
+export async function flushSessions({ sessions }: World): Promise<void> {
+  await sessions.flush();
+}

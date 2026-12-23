@@ -32,7 +32,12 @@ export class JsonDocument<T extends object> implements StoredDocument<T> {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.lastWrite = this.lastWrite.catch(() => undefined).then(() => this.writePending());
-    await this.lastWrite;
+    try {
+      await this.lastWrite;
+    } catch (error) {
+      this.schedule(RETRY_DELAY_MS);
+      throw error;
+    }
   }
 
   private schedule(delay: number): void {
@@ -44,7 +49,6 @@ export class JsonDocument<T extends object> implements StoredDocument<T> {
       await this.flush();
     } catch (error) {
       logger.error(`Could not save ${this.file.path}. Trying again in a few seconds.`, error);
-      this.schedule(RETRY_DELAY_MS);
     }
   }
 
