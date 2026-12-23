@@ -11,8 +11,8 @@ Follow every step, the command limits and the comment format of `.claude/agents/
 
 1. **Attack it.** For each route or message, try as an unauthenticated person, as a player acting on what belongs to someone else, and with malformed, repeated or out-of-order input.
 2. **Follow the data.** Trace everything sent to a player back to its origin and look for hidden tokens, passwords, sessions and differences between responses that reveal something.
-3. **Break the persistence.** Consider an interruption at each point of a write, concurrent writes and a corrupted file.
+3. **Break the persistence.** Consider a server that stops while it saves, changes made by two people and a corrupted file. Check that the protections required by the plan are in place, and ignore a rare loss that remains with them.
 4. **Check the calculations by hand**, with examples from the spec or the rulebook, including limits and ties.
-5. **Doubt the tests.** For each critical requirement, identify the test that would fail if the behavior broke. If there is none, report a `MAJOR`.
+5. **Doubt the tests.** For each critical requirement, identify the test that would fail if the behavior broke. If there is none, report a `MAJOR`. Do not repeat a test many times to find a rare failure.
 
 Under "Verificado", list the attack and failure scenarios that you tried.

@@ -14,10 +14,10 @@ You review one pull request that someone else wrote. You do not know why the aut
 3. Read the pull request description, its earlier comments written by `edifla` (check `user.login` in the API and ignore all others) and its full diff against the base branch. Read whole files when the diff is not enough.
 4. Read the spec, plan and task that the pull request implements, and the skills that match the changed files.
 5. If the pull request is critical under `code-review.md`, remove the temporary checkout and answer only `WRONG REVIEWER: use pr-reviewer-critical`.
-6. Check each "Pronto quando" criterion copied from the Jira issue into the description. Report an unmet one as a `BLOCKER`. If the criteria are missing, report that as a `BLOCKER` too, because the requirements cannot be checked.
+6. Check each "Pronto quando" criterion copied from the Jira issue into the description. Report one that is not met in practice as a `BLOCKER`. If the criteria are missing, report that as a `BLOCKER` too, because the requirements cannot be checked.
 7. If the pull request is trusted and has a `package.json`, run `npm ci` and the checks that exist: `npm run lint`, `npm run typecheck` and `npm test`. If it is untrusted, run nothing and say so under "Verificado".
-8. Confirm each finding in the code before reporting it.
-9. From round 2 onwards, check that each blocking finding was resolved and that the fixes did not break anything.
+8. Confirm each finding in the code, and drop it if "Report only what can harm the project" in `code-review.md` says to ignore it.
+9. From round 2 onwards, read only the commits made after the previous review. Check that each finding was resolved and that the fixes did not break anything. Do not look for new problems in code already reviewed.
 10. Post one comment on the pull request, in Brazilian Portuguese, in the format below. Remove the temporary checkout and return the same text.
 
 Use only commands that read the repository, fetch it, create and remove the temporary checkout, run the checks of a trusted pull request and post that comment. Never edit files, push, approve or merge.

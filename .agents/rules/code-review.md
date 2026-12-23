@@ -30,7 +30,7 @@ In spec 001, T03, T08, T11 and T14 are expected to go to Haiku and all others to
 3. The reviewer posts one comment with the reviewed commit and a verdict: `APPROVED` or `CHANGES REQUESTED`. If `pr-reviewer` answers `WRONG REVIEWER`, start `pr-reviewer-critical` in the same round, without counting another one.
 4. If changes are requested, start `pr-fixer` immediately in another new session. Do not wait for the user.
 5. The fixer resolves the findings, runs every check, pushes and replies to each finding.
-6. Start a new reviewer session for the next round. It checks the fixes and what they changed.
+6. Start a new reviewer session for the next round. It checks only whether the fixes solve the findings and what they changed, without repeating the whole review.
 7. After `APPROVED`, the coordinator merges as described in [Merge](#merge), moves the Jira issue to `Feito` and tells the user.
 
 An approval is valid only for the commit it names. If the pull request receives another commit, start a new review before the merge.
@@ -77,6 +77,25 @@ In this order:
 
 Do not report personal preferences, problems the linter already reports, or code outside the pull request.
 
+### Report only what can harm the project
+
+By decision of the owner on 2026-12-23, a review looks for problems that can harm the project. Before reporting one, answer two questions:
+
+1. **What harm does it cause?** For example: a wrong rule or behavior, lost work, a player seeing or doing what is not allowed, a server that does not start, or a mistake that makes the next tasks harder.
+2. **Will it happen in normal use?** Ignore a case that would happen about once in 1,000 uses, even when it is real and reproducible.
+
+Something that a person can cause on purpose, such as a player sending a forged message, is not rare.
+
+Ignore, among others:
+
+- A crash or power loss at one exact moment, or two events in the same few milliseconds
+- A missing test for a case that this section says to ignore
+- A test that could be stricter, when it already fails if the behavior breaks
+- A criterion met in practice but not in its literal wording
+- Wording in a description, comment or message that does not mislead anyone
+
+This never excuses removing a protection that the spec or the plan requires, such as the atomic write or the write queue. Ignore only the rare case that remains with the protection in place.
+
 ## Findings
 
 Each finding has a severity, the file and line, the concrete failure and a suggested fix.
@@ -84,10 +103,11 @@ Each finding has a severity, the file and line, the concrete failure and a sugge
 | Severity | Meaning | Blocks |
 | --- | --- | --- |
 | `BLOCKER` | Wrong behavior, security flaw, data loss or unmet requirement | Yes |
-| `MAJOR` | Missing or ineffective test, broken architecture rule | Yes |
-| `MINOR` | Real improvement that can wait | No |
+| `MAJOR` | An important behavior has no test that would catch its failure, or an architecture rule is broken | Yes |
 
-A finding must describe what goes wrong and when. If you cannot, do not report it.
+There is no severity for small improvements: do not report them.
+
+A finding must describe what goes wrong, when, and the harm it causes. If you cannot, do not report it.
 
 **Bad**
 
