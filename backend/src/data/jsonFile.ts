@@ -10,7 +10,7 @@ const BUSY_FILE_CODES = ['EPERM', 'EACCES', 'EBUSY'];
 
 export class DamagedFileError extends Error {}
 
-function hasCode(error: unknown, codes: readonly string[]): boolean {
+export function hasCode(error: unknown, codes: readonly string[]): boolean {
   return error instanceof Error && 'code' in error && codes.includes(String(error.code));
 }
 

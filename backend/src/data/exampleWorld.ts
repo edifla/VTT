@@ -1,12 +1,17 @@
-import { cp } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { cp, rm, rmdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SceneFile } from '../types/SceneFile.js';
+import type { SessionsFile } from '../types/SessionsFile.js';
 import type { WorldFile } from '../types/WorldFile.js';
-import { writeJsonAtomically } from './jsonFile.js';
+import { moveIntoPlace, writeJsonAtomically } from './jsonFile.js';
 
 const EXAMPLE_ASSETS = fileURLToPath(new URL('../../assets/example', import.meta.url));
 const EMPTY_WORLD: WorldFile = { schemaVersion: 1, participants: [] };
+
+export const NO_SESSIONS: SessionsFile = { schemaVersion: 1, sessions: [] };
 
 export const EXAMPLE_SCENE: SceneFile = {
   schemaVersion: 1,
@@ -37,8 +42,21 @@ export const EXAMPLE_SCENE: SceneFile = {
   ],
 };
 
+async function writeExample(folder: string): Promise<void> {
+  await cp(EXAMPLE_ASSETS, join(folder, 'assets'), { recursive: true });
+  await writeJsonAtomically(join(folder, 'scene.json'), EXAMPLE_SCENE);
+  await writeJsonAtomically(join(folder, 'sessions.json'), NO_SESSIONS);
+  await writeJsonAtomically(join(folder, 'world.json'), EMPTY_WORLD);
+}
+
 export async function createExampleWorld(worldPath: string): Promise<void> {
-  await cp(EXAMPLE_ASSETS, join(worldPath, 'assets'), { recursive: true });
-  await writeJsonAtomically(join(worldPath, 'scene.json'), EXAMPLE_SCENE);
-  await writeJsonAtomically(join(worldPath, 'world.json'), EMPTY_WORLD);
+  const temporaryPath = `${worldPath}.${randomUUID()}.tmp`;
+  try {
+    await writeExample(temporaryPath);
+    if (existsSync(worldPath)) await rmdir(worldPath);
+    await moveIntoPlace(temporaryPath, worldPath);
+  } catch (error) {
+    await rm(temporaryPath, { recursive: true, force: true });
+    throw error;
+  }
 }

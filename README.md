@@ -40,7 +40,7 @@ Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example
 
 O mundo fica na pasta `worlds`, criada no primeiro início com uma cena de exemplo. Para guardá-lo em outro lugar, altere `WORLDS_PATH` no `.env`.
 
-A cada início, o servidor copia o mundo para `worlds/default/backups` e mantém as 10 cópias mais recentes. Se um arquivo estiver corrompido, o servidor não inicia e indica qual cópia restaurar. Para isso, copie os arquivos dela para `worlds/default`.
+A cada início, o servidor copia o mundo para `worlds/default/backups` e mantém as 10 cópias mais recentes. Se um arquivo estiver corrompido, ou se `world.json` ou `scene.json` faltar, o servidor não inicia, não altera nada e mostra qual arquivo copiar da cópia mais recente que o contém. Copie só esse arquivo: os outros estão mais atualizados do que a cópia. Se nenhuma cópia tiver o arquivo, a mensagem explica o que fazer.
 
 | Comando | Uso |
 | --- | --- |

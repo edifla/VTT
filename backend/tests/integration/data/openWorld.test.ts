@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_SCENE } from '../../../src/data/exampleWorld.js';
 import { openWorld, saveWorld } from '../../../src/data/worldData.js';
@@ -16,7 +16,7 @@ describe('openWorld', () => {
     expect(world.scene.get()).toEqual(EXAMPLE_SCENE);
     expect(world.participants.get().participants).toEqual([]);
     expect(await readdir(inFolder('default'))).toEqual(
-      expect.arrayContaining(['assets', 'backups', 'scene.json', 'world.json']),
+      expect.arrayContaining(['assets', 'backups', 'scene.json', 'sessions.json', 'world.json']),
     );
   });
 
@@ -46,16 +46,13 @@ describe('openWorld', () => {
     expect(reopened.sessions.get().sessions).toEqual([SESSION]);
   });
 
-  it('finishes a first start that was interrupted', async () => {
+  it('includes every file in the backup of the first start', async () => {
     await openWorld(inFolder());
-    await rm(inFolder('default', 'world.json'));
-    await rm(inFolder('default', 'backups'), { recursive: true });
-    await writeFile(inFolder('default', 'world.json.1234.tmp'), '{');
 
-    const world = await openWorld(inFolder());
+    const [backup = ''] = await readdir(inFolder('default', 'backups'));
 
-    expect(world.scene.get()).toEqual(EXAMPLE_SCENE);
-    expect(await readdir(inFolder('default'))).not.toContain('world.json.1234.tmp');
+    const files = await readdir(inFolder('default', 'backups', backup));
+    expect(files.sort()).toEqual(['scene.json', 'sessions.json', 'world.json']);
   });
 
   it('gives back to the GM what belonged to a player who is gone', async () => {

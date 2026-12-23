@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import type { Server } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,7 @@ describe('server startup failure', () => {
 
     expect(output).toHaveBeenLastCalledWith(expect.stringMatching(/port is already in use.*change PORT/), '');
     expect(exit).toHaveBeenCalledExactlyOnceWith(1);
+    expect(await readdir(inFolder())).toEqual([]);
   });
 
   it('explains an invalid port without a stack trace', async () => {
