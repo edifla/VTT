@@ -4,15 +4,18 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import { findFreePort } from '../support/findFreePort.js';
+import { useTemporaryFolder } from '../support/temporaryFolder.js';
 
 const ENVIRONMENT_FILE = fileURLToPath(new URL('../../../.env', import.meta.url));
 
 describe('server', () => {
+  const inFolder = useTemporaryFolder();
   let app: FastifyInstance | undefined;
   let output: MockInstance<typeof console.log>;
 
   beforeEach(() => {
     vi.resetModules();
+    vi.stubEnv('WORLDS_PATH', inFolder());
     output = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });

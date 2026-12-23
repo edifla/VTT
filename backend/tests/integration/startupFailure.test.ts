@@ -1,17 +1,21 @@
 import { once } from 'node:events';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import type { Server } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import { findFreePort } from '../support/findFreePort.js';
+import { useTemporaryFolder } from '../support/temporaryFolder.js';
 
 describe('server startup failure', () => {
+  const inFolder = useTemporaryFolder();
   let exit: MockInstance<typeof process.exit>;
   let output: MockInstance<typeof console.error>;
   let otherProgram: Server | undefined;
 
   beforeEach(() => {
     vi.resetModules();
+    vi.stubEnv('WORLDS_PATH', inFolder());
     output = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
   });
@@ -34,6 +38,7 @@ describe('server startup failure', () => {
 
     expect(output).toHaveBeenLastCalledWith(expect.stringMatching(/port is already in use.*change PORT/), '');
     expect(exit).toHaveBeenCalledExactlyOnceWith(1);
+    expect(await readdir(inFolder())).toEqual([]);
   });
 
   it('explains an invalid port without a stack trace', async () => {
@@ -42,6 +47,16 @@ describe('server startup failure', () => {
     await import('../../src/server.js');
 
     expect(output).toHaveBeenLastCalledWith(expect.stringMatching(/PORT must be an integer.*"abc"/), '');
+    expect(exit).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it('points to the damaged file without a stack trace', async () => {
+    await mkdir(inFolder('default'));
+    await writeFile(inFolder('default', 'world.json'), '{');
+
+    await import('../../src/server.js');
+
+    expect(output).toHaveBeenLastCalledWith(expect.stringMatching(/world\.json is missing or damaged/), '');
     expect(exit).toHaveBeenCalledExactlyOnceWith(1);
   });
 });

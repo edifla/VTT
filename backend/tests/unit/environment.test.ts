@@ -1,8 +1,11 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadEnvironment, parseEnvironment } from '../../src/config/environment.js';
+
+const REPOSITORY_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
 describe('parseEnvironment', () => {
   it('uses the default port when none is set', () => {
@@ -27,6 +30,24 @@ describe('parseEnvironment', () => {
     const parse = () => parseEnvironment(variables);
 
     expect(parse).toThrow(/PORT must be an integer/);
+  });
+});
+
+describe('worlds folder', () => {
+  it('is inside the repository by default', () => {
+    expect(parseEnvironment({}).worldsPath).toBe(join(REPOSITORY_ROOT, 'worlds'));
+  });
+
+  it('is relative to the repository, wherever the server is started', () => {
+    expect(parseEnvironment({ WORLDS_PATH: 'campaigns/2026' }).worldsPath).toBe(join(REPOSITORY_ROOT, 'campaigns/2026'));
+  });
+
+  it('can be an absolute path', () => {
+    expect(parseEnvironment({ WORLDS_PATH: tmpdir() }).worldsPath).toBe(tmpdir());
+  });
+
+  it('cannot be empty', () => {
+    expect(() => parseEnvironment({ WORLDS_PATH: ' ' })).toThrow('WORLDS_PATH cannot be empty');
   });
 });
 
