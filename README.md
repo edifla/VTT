@@ -38,7 +38,7 @@ npm start
 
 Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example` para `.env` e altere `PORT`.
 
-No primeiro início, o terminal mostra um endereço com um código de uso único para definir a senha do mestre. Ele só funciona no computador do servidor e muda a cada início, até a senha ser definida. A tela que abre nesse endereço ainda está em desenvolvimento.
+No primeiro início, o terminal mostra um endereço com um código de uso único para definir a senha do mestre. Ele só funciona no computador do servidor e muda a cada início, até a senha ser definida. Depois de entrar, cadastre os jogadores, que acessam pelo endereço da sua máquina na rede.
 
 Sem HTTPS, as senhas trafegam sem criptografia. Para jogar fora da rede local, use uma VPN ou um túnel com HTTPS.
 
@@ -222,5 +222,6 @@ Resumo da [constituição do projeto](.specify/memory/constitution.md):
 - **Conteúdo de PF1e:** apenas material aberto sob a Open Game License 1.0a, distribuído com o texto da licença e os avisos exigidos por ela.
 - **Sistema pf1 do Foundry:** serve como referência de comportamento. Seu código é GPLv3 e não é copiado aqui.
 - **Arte:** a licença e o crédito de cada arquivo ficam registrados junto dele.
+- **Fonte:** Alegreya Sans, da Huerta Tipográfica, sob a SIL Open Font License 1.1.
 
 Projeto pessoal e não comercial, sem vínculo com a Paizo Inc., a Foundry Gaming LLC ou a Larian Studios. Pathfinder é marca registrada da Paizo Inc.
