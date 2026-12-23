@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
-import { openWorld, saveWorld } from '../../src/data/worldData.js';
+import { saveWorld } from '../../src/data/worldData.js';
 import { findFreePort } from '../support/findFreePort.js';
 import { GM } from '../support/participants.js';
 import { useTemporaryFolder } from '../support/temporaryFolder.js';
+import { openTestWorld } from '../support/testWorld.js';
 
 const SETUP_ADDRESS = /http:\/\/localhost:\d+\/#setup=([\w-]{22})$/;
 
@@ -39,7 +40,7 @@ describe('first setup in the terminal', () => {
   });
 
   it('shows no code when the GM already has a password', async () => {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [GM] });
     await saveWorld(world);
 

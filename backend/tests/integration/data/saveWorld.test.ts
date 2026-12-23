@@ -1,10 +1,11 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_SCENE } from '../../../src/data/exampleWorld.js';
-import { openWorld, saveWorld } from '../../../src/data/worldData.js';
+import { saveWorld } from '../../../src/data/worldData.js';
 import type { World } from '../../../src/types/World.js';
 import { GM } from '../../support/participants.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 describe('saveWorld', () => {
   const inFolder = useTemporaryFolder();
@@ -15,7 +16,7 @@ describe('saveWorld', () => {
   }
 
   async function openWorldWithChanges(): Promise<World> {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [GM] });
     world.scene.set({ ...EXAMPLE_SCENE, name: 'x'.repeat(100) });
     world.sessions.set({ schemaVersion: 1, sessions: [] });

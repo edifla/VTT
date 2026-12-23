@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { openWorld, saveWorld } from '../../../src/data/worldData.js';
+import { saveWorld } from '../../../src/data/worldData.js';
 import { ANA, GM } from '../../support/participants.js';
 import { createPlayersApp } from '../../support/playersApp.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 const BIA = { ...ANA, id: 'bia', name: 'Bia' };
 
@@ -10,7 +11,7 @@ describe('DELETE /api/players/:id', () => {
   const inFolder = useTemporaryFolder();
 
   it('ends the sessions of the player and gives the tokens to the GM, on the same place', async () => {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [GM, ANA, BIA] });
     const before = world.scene.get().tokens;
     const owners = ['ana', 'bia'];
@@ -27,7 +28,7 @@ describe('DELETE /api/players/:id', () => {
     expect(world.scene.get().tokens).toEqual([before[0], { ...before[1], ownerId: 'bia' }]);
     expect(world.sessions.get().sessions.map(({ participantId }) => participantId)).not.toContain('ana');
     await saveWorld(world);
-    const reopened = await openWorld(inFolder());
+    const reopened = await openTestWorld(inFolder());
     expect(reopened.participants.get().participants).toEqual([GM, BIA]);
     expect(reopened.scene.get().tokens).toEqual([before[0], { ...before[1], ownerId: 'bia' }]);
   });

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { openWorld, saveWorld } from '../../../src/data/worldData.js';
+import { saveWorld } from '../../../src/data/worldData.js';
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA, GM } from '../../support/participants.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
 import { createTestApp, readCookie } from '../../support/testApp.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 const LOGIN = { method: 'POST', url: '/api/session', payload: { participantId: 'ana' } } as const;
 
@@ -11,11 +12,11 @@ describe('/api/session', () => {
   const inFolder = useTemporaryFolder();
 
   it('keeps the session after the server restarts', async () => {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [GM, ANA] });
     const cookies = readCookie(await (await createTestApp(world)).app.inject(LOGIN));
     await saveWorld(world);
-    const { app } = await createTestApp(await openWorld(inFolder()));
+    const { app } = await createTestApp(await openTestWorld(inFolder()));
 
     const response = await app.inject({ url: '/api/session', cookies });
 

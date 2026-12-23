@@ -1,16 +1,17 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { StartupError } from '../../../src/config/StartupError.js';
-import { openWorld, saveWorld } from '../../../src/data/worldData.js';
+import { saveWorld } from '../../../src/data/worldData.js';
 import { GM } from '../../support/participants.js';
 import { readFolder } from '../../support/readFolder.js';
 import { useTemporaryFolder } from '../../support/temporaryFolder.js';
+import { openTestWorld } from '../../support/testWorld.js';
 
 describe('damaged world', () => {
   const inFolder = useTemporaryFolder();
 
   beforeEach(async () => {
-    const world = await openWorld(inFolder());
+    const world = await openTestWorld(inFolder());
     world.participants.set({ schemaVersion: 1, participants: [GM] });
     world.sessions.set({ schemaVersion: 1, sessions: [] });
     await saveWorld(world);
@@ -21,7 +22,7 @@ describe('damaged world', () => {
     await writeFile(path, (await readFile(path, 'utf8')).slice(0, -5));
     const before = await readFolder(inFolder());
 
-    const open = openWorld(inFolder());
+    const open = openTestWorld(inFolder());
 
     await expect(open).rejects.toBeInstanceOf(StartupError);
     expect(await readFolder(inFolder())).toEqual(before);
@@ -30,7 +31,7 @@ describe('damaged world', () => {
   it.each(['world.json', 'scene.json'])('does not create %s again when it disappears', async (name) => {
     await rm(inFolder('default', name));
 
-    await expect(openWorld(inFolder())).rejects.toThrow('missing or damaged');
+    await expect(openTestWorld(inFolder())).rejects.toThrow('missing or damaged');
     expect(await readdir(inFolder('default'))).not.toContain(name);
   });
 
@@ -38,6 +39,6 @@ describe('damaged world', () => {
     await rm(inFolder('default', 'world.json'));
     await mkdir(inFolder('default', 'world.json'));
 
-    await expect(openWorld(inFolder())).rejects.toThrow('EISDIR');
+    await expect(openTestWorld(inFolder())).rejects.toThrow('EISDIR');
   });
 });
