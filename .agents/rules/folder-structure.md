@@ -55,7 +55,7 @@ Create a folder only when its first file exists.
 | `routes` | Reads the request, validates input, calls a service, builds the response | Contain business rules or access data |
 | `sockets` | The same as `routes`, for WebSocket messages | Contain business rules or access data |
 | `services` | Applies rules and permissions, coordinates `data` | Know about HTTP, status codes or sockets |
-| `data` | Reads and writes JSON worlds, runs queries, calls external APIs such as the rules MCP server | Make business decisions |
+| `data` | Validates, reads and writes JSON worlds, with the schemas of the files in `data/schemas`, runs queries, calls external APIs such as the rules MCP server | Make business decisions |
 | `types` | Declares types | Contain logic |
 | `config` | Reads the environment, exposes the logger, reports startup failures, shuts the server down | Contain business rules |
 

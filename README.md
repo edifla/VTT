@@ -38,6 +38,10 @@ npm start
 
 Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example` para `.env` e altere `PORT`.
 
+O mundo fica na pasta `worlds`, criada no primeiro início com uma cena de exemplo. Para guardá-lo em outro lugar, altere `WORLDS_PATH` no `.env`.
+
+A cada início, o servidor copia o mundo para `worlds/default/backups` e mantém as 10 cópias mais recentes. Se um arquivo estiver corrompido, o servidor não inicia e indica qual cópia restaurar. Para isso, copie os arquivos dela para `worlds/default`.
+
 | Comando | Uso |
 | --- | --- |
 | `npm run dev` | Desenvolvimento, com atualização automática, em `http://localhost:5173` |
