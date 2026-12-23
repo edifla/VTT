@@ -11,6 +11,7 @@ describe('AttemptLimiter', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -33,6 +34,17 @@ describe('AttemptLimiter', () => {
     const late = () => { attempt(limiter, 1); };
 
     expect(late).toThrow(expect.objectContaining({ response: { code: 'TOO_MANY_ATTEMPTS', retryAfterSeconds: 1 } }));
+  });
+
+  it('never tells to wait zero seconds when the minute ends during the attempt', () => {
+    const limiter = new AttemptLimiter();
+    attempt(limiter, 5);
+    const start = performance.now();
+    vi.spyOn(performance, 'now').mockReturnValueOnce(start + 59_999).mockReturnValue(start + 60_000);
+
+    const sixth = () => { attempt(limiter, 1); };
+
+    expect(sixth).toThrow(expect.objectContaining({ response: { code: 'TOO_MANY_ATTEMPTS', retryAfterSeconds: 1 } }));
   });
 
   it('allows five more attempts after one minute', () => {

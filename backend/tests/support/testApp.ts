@@ -12,6 +12,10 @@ export async function createTestApp(world: World): Promise<{ app: FastifyInstanc
   return { services, app: await buildApp({ interfacePath: NO_INTERFACE, services }) };
 }
 
+export function login(app: FastifyInstance, payload: object, options: object = {}): Promise<LightMyRequestResponse> {
+  return app.inject({ method: 'POST', url: '/api/session', payload, ...options });
+}
+
 export function readCookie(response: LightMyRequestResponse): Record<string, string> {
   return Object.fromEntries(response.cookies.map(({ name, value }) => [name, value]));
 }
