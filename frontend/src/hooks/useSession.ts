@@ -22,12 +22,18 @@ async function endSession(): Promise<void> {
 }
 
 function createActions(show: Dispatch<SessionState>): SessionActions {
+  let isLeaving = false;
   return {
     async refresh() { show(await loadSession()); },
-    async expire() { show(addNotice(await loadSession())); },
+    async expire() { if (!isLeaving) show(addNotice(await loadSession())); },
     async leave() {
-      await endSession();
-      show(await loadSession());
+      isLeaving = true;
+      try {
+        await endSession();
+        show(await loadSession());
+      } finally {
+        isLeaving = false;
+      }
     },
     async setUp(code, password) {
       await createGmPassword(code, password);

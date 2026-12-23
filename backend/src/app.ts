@@ -9,12 +9,14 @@ import { handleError } from './routes/errorHandler.js';
 import { registerPlayerRoutes } from './routes/playerRoutes.js';
 import { registerSessionRoutes } from './routes/sessionRoutes.js';
 import { registerSetupRoutes } from './routes/setupRoutes.js';
+import { registerTableSocket } from './sockets/tableSocket.js';
 import type { ServerOptions } from './types/ServerOptions.js';
 
 export async function buildApp({ interfacePath, services }: ServerOptions): Promise<FastifyInstance> {
   const app = fastify();
   app.setErrorHandler(handleError);
   await app.register(fastifyCookie);
+  await registerTableSocket(app, services);
   registerEntryRoutes(app, services);
   registerSetupRoutes(app, services);
   registerSessionRoutes(app, services);

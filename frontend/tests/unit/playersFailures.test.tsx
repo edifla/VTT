@@ -19,14 +19,14 @@ describe('failures of the players panel', () => {
   it('invites the GM to register the first player', async () => {
     vi.mocked(fetchPlayers).mockResolvedValue([]);
 
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
 
     expect(await screen.findByText(/Ninguém cadastrado ainda/)).toBeDefined();
   });
 
   it('tries to load the list again', async () => {
     vi.mocked(fetchPlayers).mockRejectedValueOnce(new ServerError('UNEXPECTED')).mockResolvedValue([ANA_PLAYER]);
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
 
@@ -35,7 +35,7 @@ describe('failures of the players panel', () => {
 
   it('gives up a removal without changing anything', async () => {
     vi.mocked(fetchPlayers).mockResolvedValue([ANA_PLAYER]);
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Remover Ana' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -47,7 +47,7 @@ describe('failures of the players panel', () => {
   it('warns when the session ends during a change', async () => {
     vi.mocked(fetchPlayers).mockResolvedValue([]);
     vi.mocked(createPlayer).mockRejectedValue(new ServerError('NOT_AUTHENTICATED'));
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
 
     await userEvent.type(screen.getByLabelText('Nome'), 'Ana{Enter}');
 
@@ -57,7 +57,7 @@ describe('failures of the players panel', () => {
   it('sends a single request when the button is pressed twice', async () => {
     vi.mocked(fetchPlayers).mockResolvedValue([]);
     vi.mocked(createPlayer).mockReturnValue(new Promise(() => undefined));
-    render(<PlayersPanel onSessionOver={onSessionOver} />);
+    render(<PlayersPanel connectedIds={null} onSessionOver={onSessionOver} />);
     await userEvent.type(screen.getByLabelText('Nome'), 'Ana');
 
     await userEvent.dblClick(screen.getByRole('button', { name: 'Cadastrar jogador' }));

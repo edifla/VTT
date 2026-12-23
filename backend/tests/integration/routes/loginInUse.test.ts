@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredParticipant } from '../../../src/types/StoredParticipant.js';
+import { createConnection } from '../../support/connections.js';
 import { createMemoryWorld } from '../../support/memoryWorld.js';
 import { ANA } from '../../support/participants.js';
 import { createTestApp, login, readCookie } from '../../support/testApp.js';
@@ -10,7 +11,7 @@ describe('POST /api/session with a player in use', () => {
   it('refuses another browser, and accepts the same browser', async () => {
     const { app, services } = await createTestApp(createMemoryWorld([ANA]));
     const cookies = readCookie(await login(app, { participantId: 'ana' }));
-    services.presence.connect('ana');
+    services.presence.connect(createConnection('ana', cookies.vtt_session));
 
     const other = await login(app, { participantId: 'ana' });
     const same = await login(app, { participantId: 'ana' }, { cookies });
@@ -23,7 +24,7 @@ describe('POST /api/session with a player in use', () => {
     const { app, services } = await createTestApp(createMemoryWorld([ANA, BIA]));
     const anaCookies = readCookie(await login(app, { participantId: 'ana' }));
     const biaCookies = readCookie(await login(app, { participantId: 'bia' }));
-    services.presence.connect('ana');
+    services.presence.connect(createConnection('ana', anaCookies.vtt_session));
 
     const response = await login(app, { participantId: 'ana' }, { cookies: biaCookies });
 

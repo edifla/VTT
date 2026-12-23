@@ -25,15 +25,20 @@ function isValid({ expiresAt }: StoredSession): boolean {
 
 export class SessionService {
   private readonly world: World;
+  private readonly endListeners: (() => void)[] = [];
 
   constructor(world: World) {
     this.world = world;
   }
 
+  onEnd(listener: () => void): void {
+    this.endListeners.push(listener);
+  }
+
   start({ participantId, previousToken }: SessionStart): string {
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
     const others = this.listOthers(previousToken).filter((session) => session.participantId !== participantId);
-    saveSessions(this.world, [...others, { tokenHash: hashToken(token), participantId, expiresAt: getExpiration() }]);
+    this.replaceAll([...others, { tokenHash: hashToken(token), participantId, expiresAt: getExpiration() }]);
     return token;
   }
 
@@ -50,11 +55,16 @@ export class SessionService {
   }
 
   end(token: string | undefined): void {
-    saveSessions(this.world, this.listOthers(token));
+    this.replaceAll(this.listOthers(token));
   }
 
   endAll(participantId: string): void {
-    saveSessions(this.world, listSessions(this.world).filter((session) => session.participantId !== participantId));
+    this.replaceAll(listSessions(this.world).filter((session) => session.participantId !== participantId));
+  }
+
+  private replaceAll(sessions: StoredSession[]): void {
+    saveSessions(this.world, sessions);
+    this.endListeners.forEach((listener) => { listener(); });
   }
 
   private findSession(token: string | undefined): StoredSession | undefined {

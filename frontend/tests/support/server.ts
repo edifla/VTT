@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Mock } from 'vitest';
+import { FakeSocket } from './FakeSocket';
 
 export type Answers = Record<string, () => Response>;
 
@@ -16,6 +17,7 @@ export function stubServer(answers: Answers): Mock<typeof fetch> {
     return Promise.resolve(answer?.() ?? Response.json(NOT_AUTHENTICATED, { status: 401 }));
   });
   vi.stubGlobal('fetch', send);
+  FakeSocket.install();
   return send;
 }
 

@@ -1,0 +1,80 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppView } from '../../src/view/AppView';
+import { FakeSocket } from '../support/FakeSocket';
+import { ANA_PLAYER, BIA_PLAYER, GM } from '../support/participants';
+import { refuse, stubServer } from '../support/server';
+import type { Answers } from '../support/server';
+
+const SESSION_OVER = 'Sua sessão terminou. Entre de novo.';
+
+function readPlayer(name: string): string | null | undefined {
+  return screen.getByRole('heading', { name }).closest('li')?.textContent;
+}
+
+describe('presence at the table', () => {
+  let answers: Answers;
+
+  beforeEach(async () => {
+    answers = {
+      'GET /api/session': () => Response.json({ id: 'gm', name: 'Mestre', role: 'gm' }),
+      'GET /api/players': () => Response.json([ANA_PLAYER, BIA_PLAYER]),
+      'GET /api/entry': () => Response.json({ needsSetup: false, participants: [GM] }),
+    };
+    stubServer(answers);
+    render(<AppView />);
+    await screen.findByRole('heading', { name: 'Ana' });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the GM who is at the table', () => {
+    FakeSocket.last.receive({
+      type: 'presence.updated',
+      participants: [{ id: 'ana', name: 'Ana', isConnected: true }, { id: 'bia', name: 'Bia', isConnected: false }],
+    });
+
+    expect(readPlayer('Ana')).toContain('Na mesa');
+    expect(readPlayer('Bia')).toContain('Fora da mesa');
+  });
+
+  it('shows nothing about presence while it does not know', () => {
+    FakeSocket.last.receive({ type: 'presence.updated', participants: [{ id: 'ana', name: 'Ana', isConnected: true }] });
+
+    FakeSocket.last.end(1006);
+
+    expect(readPlayer('Ana')).not.toMatch(/mesa/);
+  });
+
+  it('returns to the entry with an explanation when the server ends the session', async () => {
+    answers['GET /api/session'] = () => refuse(401, 'NOT_AUTHENTICATED');
+
+    FakeSocket.last.end(4401);
+
+    expect(await screen.findByText(SESSION_OVER)).toBeDefined();
+    expect(FakeSocket.last.isClosed).toBe(true);
+  });
+
+  it('does not call a chosen exit the end of the session', async () => {
+    answers['DELETE /api/session'] = () => {
+      answers['GET /api/session'] = () => refuse(401, 'NOT_AUTHENTICATED');
+      FakeSocket.last.end(4401);
+      return new Response(null, { status: 204 });
+    };
+
+    await userEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('radio', { name: 'Mestre' })).toBeDefined();
+    expect(screen.queryByText(SESSION_OVER)).toBeNull();
+  });
+
+  it('explains when the address is not allowed', async () => {
+    FakeSocket.last.end(4403);
+
+    expect(await screen.findByText(/não aceita conexões por este endereço/)).toBeDefined();
+  });
+});
