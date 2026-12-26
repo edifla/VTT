@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
 import type { SceneInfo } from '@vtt/shared';
 import { TableConnection } from '../services/tableConnection';
 import type { Table } from '../types/Table';
@@ -7,6 +6,7 @@ import type { TableCommand } from '../types/TableCommand';
 import type { TableListeners } from '../types/TableListeners';
 import type { TableSceneView } from '../types/TableSceneView';
 import type { TableState } from '../types/TableState';
+import type { TableStateUpdate } from '../types/TableStateUpdate';
 
 const EMPTY: TableState = { scene: null, view: null, connectedIds: null, isLost: false, error: null };
 const REFUSED = 'O servidor não aceita conexões por este endereço. Abra a mesa pelo endereço que o mestre enviou.';
@@ -21,15 +21,15 @@ function receiveView(current: TableState, view: TableSceneView): TableState {
 }
 
 function createListeners(
-  setState: Dispatch<SetStateAction<TableState>>,
+  update: (receive: TableStateUpdate) => void,
   onSessionOver: () => Promise<void>,
 ): TableListeners {
   function change(changed: Partial<TableState>): void {
-    setState((current) => ({ ...current, ...changed }));
+    update((current) => ({ ...current, ...changed }));
   }
   return {
-    onScene(scene) { setState((current) => receiveScene(current, scene)); },
-    onView(view) { setState((current) => receiveView(current, view)); },
+    onScene(scene) { update((current) => receiveScene(current, scene)); },
+    onView(view) { update((current) => receiveView(current, view)); },
     onPresence(participants) {
       change({ connectedIds: participants.filter(({ isConnected }) => isConnected).map(({ id }) => id) });
     },
@@ -41,9 +41,14 @@ function createListeners(
 
 export function useTable(onSessionOver: () => Promise<void>): Table {
   const [state, setState] = useState(EMPTY);
+  const latest = useRef(EMPTY);
   const connectionRef = useRef<TableConnection | null>(null);
   useEffect(() => {
-    const connection = new TableConnection(createListeners(setState, onSessionOver));
+    function update(receive: TableStateUpdate): void {
+      latest.current = receive(latest.current);
+      setState(latest.current);
+    }
+    const connection = new TableConnection(createListeners(update, onSessionOver));
     connectionRef.current = connection;
     return () => { connection.close(); };
   }, [onSessionOver]);
@@ -51,5 +56,6 @@ export function useTable(onSessionOver: () => Promise<void>): Table {
     async (command: TableCommand) => (await connectionRef.current?.execute(command)) ?? 'DISCONNECTED',
     [],
   );
-  return { state, execute };
+  const getView = useCallback(() => latest.current.view, []);
+  return { state, getView, execute };
 }

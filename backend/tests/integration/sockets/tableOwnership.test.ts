@@ -38,7 +38,7 @@ describe('tokens and their players', () => {
     gm.socket.send(MOVE);
 
     const moved = { tokens: [{ id: 'warrior', ownerId: 'ana', position: { column: 6, row: 4 } }, {}] };
-    await vi.waitFor(() => { expect(gm.messages.at(-1)).toMatchObject(moved); });
+    await vi.waitFor(() => { expect(gm.messages.slice(-2)).toMatchObject([moved, { type: 'command.accepted' }]); });
     expect(kept).toEqual(START);
   });
 

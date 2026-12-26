@@ -1,5 +1,7 @@
+import type { MemoryChange } from './MemoryChange.ts';
+
 export type MemoryUse = {
-  tabMb: number;
-  graphicsMb: number;
-  serverMb: number;
+  tab: MemoryChange;
+  graphics: MemoryChange;
+  server: MemoryChange;
 };

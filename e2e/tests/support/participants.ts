@@ -11,10 +11,14 @@ export async function setUpTable(page: Page, setupAddress: string): Promise<void
   await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeVisible();
 }
 
-export async function registerAna(gm: Page): Promise<void> {
-  await gm.getByLabel('Nome').fill('Ana');
+export async function registerPlayer(gm: Page, name: string): Promise<void> {
+  await gm.getByLabel('Nome').fill(name);
   await gm.getByRole('button', { name: 'Cadastrar jogador' }).click();
-  await expect(gm.getByRole('heading', { name: 'Ana' })).toBeVisible();
+  await expect(gm.getByRole('heading', { name })).toBeVisible();
+}
+
+export async function registerAna(gm: Page): Promise<void> {
+  await registerPlayer(gm, 'Ana');
 }
 
 export async function giveWarriorToAna(gm: Page): Promise<void> {
@@ -23,12 +27,16 @@ export async function giveWarriorToAna(gm: Page): Promise<void> {
   await expect(gm.getByText('Guerreira foi entregue ao jogador.')).toBeVisible();
 }
 
-export async function enterAsAna(browser: Browser, address: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+export async function enterTable(page: Page, address: string, name: string): Promise<void> {
   await page.goto(address);
-  await page.getByText('Ana', { exact: true }).click();
+  await page.getByText(name, { exact: true }).click();
   await page.getByRole('button', { name: 'Entrar na mesa' }).click();
   await expect(page.getByRole('img', { name: /^Mapa/ })).toHaveAttribute('aria-busy', 'false');
+}
+
+export async function enterAsAna(browser: Browser, address: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await enterTable(page, address, 'Ana');
   return page;
 }
 

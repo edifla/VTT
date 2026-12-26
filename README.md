@@ -2,7 +2,7 @@
 
 Mesa virtual (virtual tabletop) self-hosted, feita para **Pathfinder 1e**. O mestre roda o servidor na própria máquina e os jogadores entram pelo navegador, no mesmo modelo do Foundry VTT.
 
-> **Status: em desenvolvimento.** A base do projeto já roda, mas ainda não há mesa para jogar. Tudo o que está descrito abaixo é o escopo planejado da v1.
+> **Status: em desenvolvimento.** A primeira fatia já funciona: o mestre abre a mesa, os jogadores entram pelo navegador e movem tokens em um mapa de exemplo com parede, luz e escuridão. Ficha, regras de PF1e, mapas próprios e os demais recursos descritos em [Funcionalidades](#funcionalidades) ainda são planos da v1.
 
 ## Sumário
 
@@ -28,23 +28,53 @@ Mesa virtual (virtual tabletop) self-hosted, feita para **Pathfinder 1e**. O mes
 
 ## Como executar
 
-Requer [Node.js](https://nodejs.org) 26 ou mais recente.
+### Instalar
+
+1. Instale o [Node.js](https://nodejs.org) 26 ou mais recente e o [Git](https://git-scm.com).
+2. No terminal, baixe o projeto e prepare-o:
 
 ```bash
+git clone https://github.com/edifla/VTT.git
+cd VTT
 npm ci
 npm run build
+```
+
+Para atualizar depois, encerre o servidor e rode `git pull`, `npm ci` e `npm run build`.
+
+### Iniciar a mesa
+
+```bash
 npm start
 ```
 
-Depois, abra `http://localhost:3000`. Para usar outra porta, copie `.env.example` para `.env` e altere `PORT`.
+1. No primeiro início, o terminal mostra um endereço que termina com `#setup=` e um código. Abra-o **neste computador** e defina a senha do mestre. O código muda a cada início, até a senha ser definida.
+2. Nas próximas vezes, abra `http://localhost:3000`, escolha **Mestre** e informe a senha.
+3. Para encerrar, pressione `Ctrl+C` no terminal e espere a mensagem de que tudo foi salvo.
 
-No primeiro início, o terminal mostra um endereço com um código de uso único para definir a senha do mestre. Ele só funciona no computador do servidor e muda a cada início, até a senha ser definida. Depois de entrar, cadastre os jogadores, que acessam pelo endereço da sua máquina na rede.
+### Cadastrar e receber os jogadores
+
+1. Em **Novo jogador**, informe o nome e, se quiser, uma senha. Sem senha, qualquer pessoa com o endereço pode entrar com aquele nome.
+2. Em **Tokens**, escolha quem controla cada token.
+3. Descubra o endereço do seu computador na rede: `ipconfig` no Windows, `ip addr` no Linux ou `ipconfig getifaddr en0` no macOS.
+4. Envie aos jogadores o endereço com a porta, por exemplo `http://192.168.0.10:3000`. Cada um abre no navegador, escolhe o próprio nome e entra. Se a página não abrir, permita o Node.js no firewall deste computador.
 
 Sem HTTPS, as senhas trafegam sem criptografia. Para jogar fora da rede local, use uma VPN ou um túnel com HTTPS.
 
-O mundo fica na pasta `worlds`, criada no primeiro início com uma cena de exemplo. Para guardá-lo em outro lugar, altere `WORLDS_PATH` no `.env`.
+### Na mesa
+
+- **Mover:** arraste o token, ou selecione-o na lista e use as setas do teclado. A parede bloqueia os jogadores, mas não o mestre.
+- **Ver:** o jogador enxerga só o que está iluminado e à vista do token dele. O mestre vê tudo e controla a tocha em **Luzes**.
+- **Aproximar e deslocar o mapa:** use a roda do mouse e arraste uma área sem token.
+- **Queda de conexão:** um aviso aparece, e a mesa volta sozinha, com o mesmo nome e token.
+
+### Configurar
+
+Para mudar a porta ou a pasta do mundo, copie `.env.example` para `.env` e altere `PORT` ou `WORLDS_PATH`. O mundo fica na pasta `worlds`, criada no primeiro início com uma cena de exemplo.
 
 A cada início, o servidor copia o mundo para `worlds/default/backups` e mantém as 10 cópias mais recentes. Se um arquivo estiver corrompido, ou se `world.json` ou `scene.json` faltar, o servidor não inicia, não altera nada e mostra qual arquivo copiar da cópia mais recente que o contém. Copie só esse arquivo: os outros estão mais atualizados do que a cópia. Se nenhuma cópia tiver o arquivo, a mensagem explica o que fazer.
+
+### Comandos de desenvolvimento
 
 | Comando | Uso |
 | --- | --- |
@@ -53,7 +83,7 @@ A cada início, o servidor copia o mundo para `worlds/default/backups` e mantém
 | `npm run typecheck` | Verifica os tipos |
 | `npm test` | Testes de unidade e integração, com cobertura |
 | `npm run test:e2e` | Testes no navegador; antes do primeiro uso, rode `npx playwright install chromium` |
-| `npm run benchmark` | Mede quadros por segundo e memória da iluminação; abre o Google Chrome por cerca de 1 minuto |
+| `npm run benchmark` | Mede quadros por segundo e memória da iluminação; abre o Google Chrome por cerca de 1 minuto. Para o ensaio de 30 minutos, use `npm run benchmark -- --seconds 900` |
 
 ## Escopo da v1
 
@@ -189,7 +219,7 @@ As regras de código, testes e estrutura estão em [AGENTS.md](AGENTS.md) e vale
 
 ## Roadmap
 
-Em andamento: [spec 001, mesa compartilhada](specs/001-mesa-compartilhada/spec.md), com [plano técnico](specs/001-mesa-compartilhada/plan.md) e [tarefas](specs/001-mesa-compartilhada/tasks.md).
+Em andamento: [spec 001, mesa compartilhada](specs/001-mesa-compartilhada/spec.md), com [plano técnico](specs/001-mesa-compartilhada/plan.md), [tarefas](specs/001-mesa-compartilhada/tasks.md) e [resultados](specs/001-mesa-compartilhada/results.md).
 
 Os épicos da v1 são acompanhados no [projeto VTT no Jira](https://fofitispet.atlassian.net/jira/software/projects/VTT/boards/34/backlog) (acesso restrito).
 
