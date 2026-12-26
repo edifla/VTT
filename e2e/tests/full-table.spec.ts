@@ -9,13 +9,14 @@ const OBSERVERS = ['Caio', 'Davi', 'Eva'];
 const MOVES_TO_THE_TORCH = ['ArrowUp', 'ArrowUp', 'ArrowUp'];
 const MOVES_PER_PLAYER = 50;
 const ENTRY_LIMIT_MS = 30_000;
+const SMALL_SCREEN = { width: 320, height: 480 };
 const LAST_TOKENS = { warrior: { column: 6, row: 1 }, goblin: { column: 13, row: 1 } };
 const PORTIONS = [0.5, 0.95];
 
 type Participant = { page: Page; traffic: Traffic };
 
 async function enter(browser: Browser, address: string, name: string): Promise<Participant> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await (await browser.newContext({ viewport: SMALL_SCREEN })).newPage();
   const traffic = recordTraffic(page);
   const start = performance.now();
   await enterTable(page, address, name);
@@ -56,6 +57,7 @@ function describeDelays(delays: readonly number[]): string {
 
 test('keeps a GM and 5 players in agreement after 100 moves', async ({ page: gm, table, browser }) => {
   test.slow();
+  await gm.setViewportSize(SMALL_SCREEN);
   const gmTraffic = recordTraffic(gm);
   await setUpTable(gm, table.setupAddress);
   await giveToken(gm, 'Guerreira', 'Ana');
