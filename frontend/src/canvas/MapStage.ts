@@ -1,4 +1,5 @@
-import { Application, Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
+import type { Application } from 'pixi.js';
 import type { Point, SightArea, Surroundings } from '@vtt/geometry';
 import type { SceneInfo } from '@vtt/shared';
 import type { Camera } from '../types/Camera';
@@ -9,10 +10,9 @@ import type { VisibleToken } from '../types/VisibleToken';
 import { DarknessLayer } from './DarknessLayer';
 import { GroundLayer } from './GroundLayer';
 import { drawMarker } from './mapShapes';
+import { openRenderer } from './openRenderer';
 import { getCameraTransform } from './scale';
 import { TokenLayer } from './TokenLayer';
-
-const BACKGROUND = 0x16242a;
 
 export class MapStage implements MapDrawing {
   private readonly app: Application;
@@ -28,14 +28,14 @@ export class MapStage implements MapDrawing {
     this.app = app;
     this.darkness = new DarknessLayer(app.screen);
     app.stage.addChild(this.ground.view, this.darkness.view, this.pieces);
+    app.canvas.addEventListener('webglcontextrestored', () => {
+      this.darkness.refresh();
+      this.requestDraw();
+    });
   }
 
   static async create(host: HTMLElement): Promise<MapStage> {
-    const app = new Application();
-    const resolution = window.devicePixelRatio;
-    await app.init({ preference: 'webgl', autoStart: false, antialias: true, autoDensity: true, background: BACKGROUND, resolution });
-    host.appendChild(app.canvas);
-    return new MapStage(app);
+    return new MapStage(await openRenderer(host));
   }
 
   resize({ width, height }: ScreenSize): void {

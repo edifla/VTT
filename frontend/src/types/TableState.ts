@@ -5,5 +5,6 @@ export type TableState = {
   scene: SceneInfo | null;
   view: TableSceneView | null;
   connectedIds: readonly string[] | null;
+  isLost: boolean;
   error: string | null;
 };

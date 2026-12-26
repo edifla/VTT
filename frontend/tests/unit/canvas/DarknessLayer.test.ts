@@ -46,6 +46,14 @@ describe('DarknessLayer', () => {
     expect(render).toHaveBeenCalledTimes(4);
   });
 
+  it('draws both again after the browser loses the textures', () => {
+    layer.refresh();
+
+    layer.update({ render }, CAMERA);
+
+    expect(render).toHaveBeenCalledTimes(4);
+  });
+
   it('gives no shape to a torch that is out', () => {
     layer.setLights({ lights: [{ ...TORCH, isLit: false }], walls: [] });
 

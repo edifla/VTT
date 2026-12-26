@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ConnectionNotice } from '../components/ConnectionNotice';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { GmTools } from '../components/GmTools';
 import { MapCanvas } from '../components/MapCanvas';
@@ -13,7 +14,7 @@ const NO_VIEW = { tokens: [], lights: [] };
 export function TableView({ participant: { name, role }, onLeave, onSessionOver }: TableViewProps) {
   const table = useTable(onSessionOver);
   const controls = useTokenControls(table);
-  const { scene, view, connectedIds, error } = table.state;
+  const { scene, view, connectedIds, isLost, error } = table.state;
   const { selectedId } = controls;
   const isGm = role === 'gm';
   const input = useMemo(
@@ -24,7 +25,8 @@ export function TableView({ participant: { name, role }, onLeave, onSessionOver 
   return (
     <div className="flex h-screen flex-col bg-dark text-lg text-chalk">
       <TableHeader name={name} onLeave={onLeave} />
-      <main className="flex min-h-0 grow flex-col md:flex-row">
+      <main className="relative flex min-h-0 grow flex-col md:flex-row">
+        <ConnectionNotice isLost={isLost && error === null} />
         {input ? <MapCanvas input={input} onSelect={controls.selectOnMap} onMove={controls.move} /> : <p className="grow p-6">Abrindo o mapa…</p>}
         <aside className="flex max-h-1/2 shrink-0 flex-col gap-10 overflow-y-auto border-line bg-dim p-6 max-md:border-t md:max-h-none md:w-96 md:border-l">
           {error && <ErrorMessage text={error} />}

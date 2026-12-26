@@ -1,17 +1,20 @@
-import { spawn } from 'node:child_process';
-import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test as base } from '@playwright/test';
+import { startServer, stopServer } from './server.js';
 
-const SERVER_FILE = fileURLToPath(new URL('../../../backend/dist/server.js', import.meta.url));
 const SETUP_ADDRESS = /http:\/\/localhost:\d+\/#setup=\S+/;
+const RUNNING = /VTT is running/;
 
-type Table = { address: string; setupAddress: string };
+type Table = {
+  address: string;
+  setupAddress: string;
+  stop: () => Promise<number | null>;
+  start: () => Promise<void>;
+};
 
 async function findFreePort(): Promise<number> {
   const server = createServer().listen(0);
@@ -23,25 +26,20 @@ async function findFreePort(): Promise<number> {
   return address.port;
 }
 
-async function readSetupAddress(server: ChildProcess): Promise<string> {
-  let output = '';
-  for await (const chunk of server.stdout ?? []) {
-    output += String(chunk);
-    const setupAddress = SETUP_ADDRESS.exec(output)?.at(0);
-    if (setupAddress) return setupAddress;
-  }
-  throw new Error(`The server stopped before showing the setup address: ${output}`);
-}
-
 export const test = base.extend<{ table: Table }>({
   table: async ({ browserName }, use) => {
     const worldsPath = await mkdtemp(join(tmpdir(), `vtt-${browserName}-`));
     const env = { PORT: String(await findFreePort()), WORLDS_PATH: worldsPath };
-    const server = spawn(process.execPath, [SERVER_FILE], { env, stdio: ['ignore', 'pipe', 'inherit'] });
-    const setupAddress = await readSetupAddress(server);
-    await use({ setupAddress, address: new URL(setupAddress).origin });
-    server.kill();
-    await once(server, 'exit');
+    const first = await startServer(env, SETUP_ADDRESS);
+    const setupAddress = first.text;
+    let { server } = first;
+    await use({
+      setupAddress,
+      address: new URL(setupAddress).origin,
+      stop: () => stopServer(server),
+      async start() { ({ server } = await startServer(env, RUNNING)); },
+    });
+    if (server.exitCode === null) await stopServer(server);
     await rm(worldsPath, { recursive: true });
   },
 });

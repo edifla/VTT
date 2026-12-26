@@ -1,35 +1,10 @@
 import { expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
-import { dragToken, findSquare } from './support/map.js';
-import { enterAsAna, giveWarriorToAna, registerAna, setUpTable } from './support/participants.js';
-import { readColors } from './support/readColors.js';
+import { dragToken } from './support/map.js';
+import { enterAsAna, openTable, registerAna, setUpTable } from './support/participants.js';
+import { BLACK, readShades, SEEN_BY_ANA, SEEN_BY_GM } from './support/shades.js';
 import { test } from './support/table.js';
 
-const PLACES = {
-  bright: { column: 8, row: 1 },
-  dim: { column: 5, row: 1 },
-  outOfReach: { column: 1, row: 10 },
-  shadowOfWall: { column: 8, row: 8 },
-  behindWall: { column: 13, row: 6 },
-};
-const BLACK = { bright: 'black', dim: 'black', outOfReach: 'black', shadowOfWall: 'black', behindWall: 'black' };
-const SEEN_BY_ANA = { ...BLACK, bright: 'bright', dim: 'dim' };
-const SEEN_BY_GM = { bright: 'bright', dim: 'dim', outOfReach: 'dark', shadowOfWall: 'dark', behindWall: 'dim' };
 const SCREENS = [{ change: 'grows', width: 1920, height: 1080 }, { change: 'shrinks', width: 1000, height: 600 }];
-const SHADES = [{ name: 'black', least: 0 }, { name: 'dark', least: 5 }, { name: 'dim', least: 53 }, { name: 'bright', least: 105 }];
-
-async function readShades(page: Page): Promise<Record<string, string | undefined>> {
-  const names = Object.keys(PLACES);
-  const squares = await Promise.all(Object.values(PLACES).map((square) => findSquare(page, square)));
-  const colors = await readColors(page, squares.map(([x, y]) => ({ x, y })));
-  return Object.fromEntries(names.map((name, index) => [name, SHADES.findLast(({ least }) => (colors[index] ?? -1) >= least)?.name]));
-}
-
-async function openTable(gm: Page, browser: Browser, table: { address: string; setupAddress: string }): Promise<Page> {
-  await setUpTable(gm, table.setupAddress);
-  await giveWarriorToAna(gm);
-  return enterAsAna(browser, table.address);
-}
 
 test('shows the player only what is lit and in sight, and the whole map to the GM', async ({ page: gm, table, browser }) => {
   const ana = await openTable(gm, browser, table);
@@ -82,4 +57,20 @@ test('shows a dark scene and a notice to a player without a token', async ({ pag
 
   await expect(ana.getByText('O mestre ainda não entregou um token a você.')).toBeVisible();
   await expect.poll(() => readShades(ana)).toEqual(BLACK);
+});
+
+test('keeps hidden areas dark after the browser recovers the graphics card', async ({ page: gm, table, browser }) => {
+  const ana = await openTable(gm, browser, table);
+  await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
+
+  await ana.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const graphics = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+    const isRestored = new Promise((resolve) => { canvas.addEventListener('webglcontextrestored', resolve); });
+    graphics?.loseContext();
+    setTimeout(() => { graphics?.restoreContext(); });
+    await isRestored;
+  });
+  await ana.getByRole('button', { name: /Guerreira/ }).click();
+
+  await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
 });

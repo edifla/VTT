@@ -49,7 +49,7 @@ describe('commands and scene of the table', () => {
 
     FakeSocket.last.end(1006);
 
-    await expect(move).resolves.toBe('DISCONNECTED');
+    await expect(move).resolves.toBe('INTERRUPTED');
   });
 
   it('does not keep a command for later while it is not connected', async () => {

@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import type { SceneInfo } from '@vtt/shared';
 import { TableConnection } from '../services/tableConnection';
 import type { Table } from '../types/Table';
 import type { TableCommand } from '../types/TableCommand';
 import type { TableListeners } from '../types/TableListeners';
+import type { TableSceneView } from '../types/TableSceneView';
 import type { TableState } from '../types/TableState';
 
-const EMPTY: TableState = { scene: null, view: null, connectedIds: null, error: null };
+const EMPTY: TableState = { scene: null, view: null, connectedIds: null, isLost: false, error: null };
 const REFUSED = 'O servidor não aceita conexões por este endereço. Abra a mesa pelo endereço que o mestre enviou.';
+
+function receiveScene(current: TableState, scene: SceneInfo): TableState {
+  return { ...current, scene, view: scene.id === current.scene?.id ? current.view : null, error: null };
+}
+
+function receiveView(current: TableState, view: TableSceneView): TableState {
+  const isOutdated = !current.isLost && current.view !== null && view.revision < current.view.revision;
+  return isOutdated ? current : { ...current, view, isLost: false };
+}
 
 function createListeners(
   setState: Dispatch<SetStateAction<TableState>>,
@@ -17,14 +28,12 @@ function createListeners(
     setState((current) => ({ ...current, ...changed }));
   }
   return {
-    onScene(scene) { change({ scene, view: null, error: null }); },
-    onView(view) {
-      setState((current) => (current.view && view.revision < current.view.revision ? current : { ...current, view }));
-    },
+    onScene(scene) { setState((current) => receiveScene(current, scene)); },
+    onView(view) { setState((current) => receiveView(current, view)); },
     onPresence(participants) {
       change({ connectedIds: participants.filter(({ isConnected }) => isConnected).map(({ id }) => id) });
     },
-    onDisconnected() { change({ connectedIds: null }); },
+    onDisconnected() { change({ connectedIds: null, isLost: true }); },
     onRefused() { change({ error: REFUSED }); },
     onSessionOver() { void onSessionOver(); },
   };

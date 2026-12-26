@@ -9,6 +9,7 @@ describe('registerShutdown', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.spyOn(logger, 'info').mockImplementation(() => undefined);
     exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
   });
 
@@ -30,6 +31,32 @@ describe('registerShutdown', () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it.each([['SIGINT', 'SIGINT'], ['SIGINT', 'SIGTERM']] as const)('ignores a second signal while it is saving (%s, %s)', (first, second) => {
+    const app = fastify();
+    const close = vi.spyOn(app, 'close').mockReturnValue(new Promise(() => undefined) as never);
+    registerShutdown(app);
+
+    process.emit(first);
+    process.emit(second);
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(process.listenerCount(second)).toBeGreaterThan(0);
+    expect(exit).not.toHaveBeenCalled();
+  });
+
+  it('stops waiting for a request that does not end', () => {
+    const app = fastify();
+    vi.spyOn(app, 'close').mockReturnValue(new Promise(() => undefined) as never);
+    const closeConnections = vi.spyOn(app.server, 'closeAllConnections');
+    registerShutdown(app);
+
+    process.emit('SIGTERM');
+    vi.advanceTimersByTime(2000);
+
+    expect(closeConnections).toHaveBeenCalledOnce();
+    expect(exit).not.toHaveBeenCalled();
+  });
+
   it('exits with an error when the server cannot close', async () => {
     const app = fastify();
     const failure = new Error('still busy');
@@ -49,7 +76,7 @@ describe('registerShutdown', () => {
     registerShutdown(app);
 
     process.emit('SIGTERM');
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(8000);
 
     expect(exit).toHaveBeenCalledExactlyOnceWith(1);
   });
