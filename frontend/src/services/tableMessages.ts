@@ -7,6 +7,7 @@ const REFUSALS: Record<Exclude<CommandResult, 'ACCEPTED'>, string> = {
   FORBIDDEN: 'Este token não é seu.',
   NOT_AVAILABLE: 'Este token ou jogador não está mais disponível.',
   INVALID_MESSAGE: 'Não foi possível concluir. Recarregue a página e tente de novo.',
+  INTERRUPTED: 'A conexão caiu antes da resposta. Confira o resultado quando ela voltar.',
   DISCONNECTED: 'Sem conexão com o servidor. Nada mudou.',
 };
 

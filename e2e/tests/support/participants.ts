@@ -31,3 +31,9 @@ export async function enterAsAna(browser: Browser, address: string): Promise<Pag
   await expect(page.getByRole('img', { name: /^Mapa/ })).toHaveAttribute('aria-busy', 'false');
   return page;
 }
+
+export async function openTable(gm: Page, browser: Browser, table: { address: string; setupAddress: string }): Promise<Page> {
+  await setUpTable(gm, table.setupAddress);
+  await giveWarriorToAna(gm);
+  return enterAsAna(browser, table.address);
+}

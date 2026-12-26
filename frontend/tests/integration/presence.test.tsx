@@ -7,6 +7,7 @@ import { ANA_PLAYER, BIA_PLAYER, GM } from '../support/participants';
 import { refuse, stubServer } from '../support/server';
 import type { Answers } from '../support/server';
 
+const LONGER_THAN_THE_FIRST_WAIT_MS = 1200;
 const SESSION_OVER = 'Sua sessão terminou. Entre de novo.';
 
 function readPlayer(name: string): string | null | undefined {
@@ -56,7 +57,8 @@ describe('presence at the table', () => {
     FakeSocket.last.end(4401);
 
     expect(await screen.findByText(SESSION_OVER)).toBeDefined();
-    expect(FakeSocket.last.isClosed).toBe(true);
+    await new Promise((resolve) => { setTimeout(resolve, LONGER_THAN_THE_FIRST_WAIT_MS); });
+    expect(FakeSocket.sockets).toHaveLength(1);
   });
 
   it('does not call a chosen exit the end of the session', async () => {
@@ -76,5 +78,6 @@ describe('presence at the table', () => {
     FakeSocket.last.end(4403);
 
     expect(await screen.findByText(/não aceita conexões por este endereço/)).toBeDefined();
+    expect(screen.queryByText(/Tentando reconectar/)).toBeNull();
   });
 });

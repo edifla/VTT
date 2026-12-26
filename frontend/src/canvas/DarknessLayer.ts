@@ -44,6 +44,10 @@ export class DarknessLayer {
   resize(screen: ScreenSize): void {
     this.light.resize(screen);
     this.sight.resize(screen);
+    this.refresh();
+  }
+
+  refresh(): void {
     this.isLightOutdated = true;
     this.isSightOutdated = true;
   }
