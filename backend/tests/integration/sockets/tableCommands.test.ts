@@ -33,11 +33,11 @@ describe('commands at the table', () => {
     await app.close();
   });
 
-  it('answers who moved and shows the new place to who sees it', async () => {
+  it('shows the new place to who moved before accepting the command, and to who sees it', async () => {
     move(ana, { commandId: 'c1', tokenId: 'warrior', position: { column: 6, row: 4 } });
 
     const moved = { type: 'view.updated', revision: 1, tokens: [{ id: 'warrior', position: { column: 6, row: 4 } }] };
-    await vi.waitFor(() => { expect(ana.messages.slice(-2)).toMatchObject([answer('c1'), moved]); });
+    await vi.waitFor(() => { expect(ana.messages.slice(-2)).toMatchObject([moved, answer('c1')]); });
     await vi.waitFor(() => { expect(gm.messages.at(-1)).toMatchObject({ type: 'view.updated', revision: 1 }); });
   });
 

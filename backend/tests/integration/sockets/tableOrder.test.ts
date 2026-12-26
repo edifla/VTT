@@ -32,7 +32,7 @@ function describeResults(arrived: Movement[], sender: string): object[] {
   return arrived.flatMap(({ commandId, position }, index) => {
     const tokens: unknown = expect.arrayContaining([expect.objectContaining({ id: 'warrior', position })]);
     const view = { type: 'view.updated', revision: index + 1, tokens };
-    return commandId.startsWith(sender) ? [{ type: 'command.accepted', commandId }, view] : [view];
+    return commandId.startsWith(sender) ? [view, { type: 'command.accepted', commandId }] : [view];
   });
 }
 

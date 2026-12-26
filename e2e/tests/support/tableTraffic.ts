@@ -7,8 +7,12 @@ type Frame = { time: number; message: TableMessage };
 
 export type Traffic = { sent: Frame[]; received: Frame[] };
 
-function isAt(token: Token, { tokenId, position }: TableMessage): boolean {
-  return token.id === tokenId && token.position.column === position?.column && token.position.row === position.row;
+function isSamePosition(first: Position | undefined, second: Position | undefined): boolean {
+  return first?.column === second?.column && first?.row === second?.row;
+}
+
+function findPosition({ message }: Frame, tokenId: string | undefined): Position | undefined {
+  return message.tokens?.find(({ id }) => id === tokenId)?.position;
 }
 
 export function recordTraffic(page: Page): Traffic {
@@ -30,8 +34,14 @@ export function getSeenTokens({ received }: Traffic): Record<string, Position> {
 
 export function getDelays({ sent }: Traffic, { received }: Traffic): number[] {
   const moves = sent.filter(({ message }) => message.type === 'token.move');
-  return moves.map(({ time, message }) => {
-    const arrival = received.find((frame) => frame.time >= time && frame.message.tokens?.some((token) => isAt(token, message)));
-    return arrival ? arrival.time - time : Infinity;
+  const tokenId = moves[0]?.message.tokenId;
+  const views = received.filter((frame) => findPosition(frame, tokenId));
+  const arrivals = views.filter((frame, index) => {
+    const previous = views[index - 1];
+    return previous && !isSamePosition(findPosition(frame, tokenId), findPosition(previous, tokenId));
+  });
+  return moves.map(({ time, message: { position } }, index) => {
+    const arrival = arrivals[index];
+    return arrival && isSamePosition(findPosition(arrival, tokenId), position) ? arrival.time - time : Infinity;
   });
 }

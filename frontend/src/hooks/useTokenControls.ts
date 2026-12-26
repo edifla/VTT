@@ -29,11 +29,11 @@ function useCommandResult(execute: Table['execute']): [string, (command: TableCo
   return [announcement, (command, success) => void run(command, success)];
 }
 
-export function useTokenControls({ state: { view }, execute }: Table): TokenControls {
+export function useTokenControls({ getView, execute }: Table): TokenControls {
   const [selectedId, select] = useState<string | null>(null);
   const [announcement, run] = useCommandResult(execute);
   function move(tokenId: string, position: GridPosition): void {
-    const name = view?.tokens.find(({ id }) => id === tokenId)?.name ?? '';
+    const name = getView()?.tokens.find(({ id }) => id === tokenId)?.name ?? '';
     run({ type: 'token.move', tokenId, position }, `${name}: ${describePosition(position)}.`);
   }
   function assign({ id, name }: VisibleToken, ownerId: string | null): void {
@@ -49,7 +49,7 @@ export function useTokenControls({ state: { view }, execute }: Table): TokenCont
   }
   function handleKeyDown(event: KeyboardEvent): void {
     const step = STEPS[event.key];
-    const token = view?.tokens.find(({ id }) => id === selectedId);
+    const token = getView()?.tokens.find(({ id }) => id === selectedId);
     if (!step || !token) return;
     event.preventDefault();
     move(token.id, { column: token.position.column + step.column, row: token.position.row + step.row });

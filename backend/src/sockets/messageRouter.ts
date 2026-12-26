@@ -16,6 +16,6 @@ export function handleMessage(text: string, connection: TableConnection, { comma
     connection.send({ type: 'command.rejected', commandId, reason });
     return;
   }
-  connection.send({ type: 'command.accepted', commandId });
   views.refresh();
+  connection.send({ type: 'command.accepted', commandId });
 }
