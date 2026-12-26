@@ -219,7 +219,7 @@ As regras de código, testes e estrutura estão em [AGENTS.md](AGENTS.md) e vale
 
 ## Roadmap
 
-Em andamento: [spec 001, mesa compartilhada](specs/001-mesa-compartilhada/spec.md), com [plano técnico](specs/001-mesa-compartilhada/plan.md) e [tarefas](specs/001-mesa-compartilhada/tasks.md).
+Em andamento: [spec 001, mesa compartilhada](specs/001-mesa-compartilhada/spec.md), com [plano técnico](specs/001-mesa-compartilhada/plan.md), [tarefas](specs/001-mesa-compartilhada/tasks.md) e [resultados](specs/001-mesa-compartilhada/results.md).
 
 Os épicos da v1 são acompanhados no [projeto VTT no Jira](https://fofitispet.atlassian.net/jira/software/projects/VTT/boards/34/backlog) (acesso restrito).
 

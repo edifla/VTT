@@ -9,6 +9,7 @@ const OBSERVERS = ['Caio', 'Davi', 'Eva'];
 const MOVES_TO_THE_TORCH = ['ArrowUp', 'ArrowUp', 'ArrowUp'];
 const MOVES_PER_PLAYER = 50;
 const ENTRY_LIMIT_MS = 30_000;
+const LAST_TOKENS = { warrior: { column: 6, row: 1 }, goblin: { column: 13, row: 1 } };
 const PORTIONS = [0.5, 0.95];
 
 type Participant = { page: Page; traffic: Traffic };
@@ -71,8 +72,7 @@ test('keeps a GM and 5 players in agreement after 100 moves', async ({ page: gm,
     await move(bia, biaMoves[index] ?? '');
   }
 
-  await expect.poll(() => getSeenTokens(ana.traffic)).toEqual(getSeenTokens(gmTraffic));
-  await expect.poll(() => getSeenTokens(bia.traffic)).toEqual(getSeenTokens(gmTraffic));
+  await expect.poll(() => [gmTraffic, ana.traffic, bia.traffic].map(getSeenTokens)).toEqual([LAST_TOKENS, LAST_TOKENS, LAST_TOKENS]);
   observers.forEach(({ traffic }) => { expect(JSON.stringify(traffic.received)).not.toMatch(/warrior|goblin/); });
   const delays = [ana, bia].flatMap(({ traffic }) => getDelays(traffic, gmTraffic));
   test.info().annotations.push({ type: 'delay', description: describeDelays(delays) });
