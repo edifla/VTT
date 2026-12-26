@@ -11,6 +11,7 @@ import { startServer, stopServer } from './server.ts';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCREEN = { width: 1920, height: 1080 };
 const ARGUMENTS_START = 2;
+const WARM_UP_SECONDS = 5;
 const options = readOptions(process.argv.slice(ARGUMENTS_START));
 
 async function getBrowserMemoryMb(browser: Browser, type: string): Promise<number> {
@@ -26,21 +27,33 @@ async function openBrowser(): Promise<Browser> {
   return chromium.launch({ ...location, headless: options.isHeadless });
 }
 
-async function measurePage(page: Page, address: string): Promise<BenchmarkResult> {
+async function openPage(browser: Browser, address: string): Promise<Page> {
+  const page = await browser.newPage({ viewport: SCREEN });
   await page.goto(address);
   await page.waitForFunction(() => 'runBenchmark' in window);
-  return page.evaluate<BenchmarkResult>(`window.runBenchmark(${options.seconds})`);
+  return page;
+}
+
+async function measurePage(page: Page, seconds: number): Promise<BenchmarkResult> {
+  return page.evaluate<BenchmarkResult>(`window.runBenchmark(${seconds})`);
+}
+
+async function readMemory(browser: Browser, serverId: number): Promise<[number, number, number]> {
+  return Promise.all([getBrowserMemoryMb(browser, 'renderer'), getBrowserMemoryMb(browser, 'GPU'), getProcessMemoryMb(serverId)]);
 }
 
 async function measureWithServer(browser: Browser, address: string): Promise<string> {
   const server = await startServer();
   try {
-    const page = await browser.newPage({ viewport: SCREEN });
-    const result = await measurePage(page, address);
+    const page = await openPage(browser, address);
+    await measurePage(page, WARM_UP_SECONDS);
+    const [firstTab, firstGraphics, firstServer] = await readMemory(browser, server.pid ?? 0);
+    const result = await measurePage(page, options.seconds);
+    const [tab, graphics, vtt] = await readMemory(browser, server.pid ?? 0);
     return createReport(result, {
-      tabMb: await getBrowserMemoryMb(browser, 'renderer'),
-      graphicsMb: await getBrowserMemoryMb(browser, 'GPU'),
-      serverMb: await getProcessMemoryMb(server.pid ?? 0),
+      tab: { startMb: firstTab, endMb: tab },
+      graphics: { startMb: firstGraphics, endMb: graphics },
+      server: { startMb: firstServer, endMb: vtt },
     });
   } finally {
     await stopServer(server);
