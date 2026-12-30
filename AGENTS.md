@@ -28,6 +28,7 @@ Read the skill before starting the matching work. More than one may apply: a Rea
 | [typescript](.agents/skills/typescript/SKILL.md) | Writing or changing any `.ts`, `.tsx` or `.js` file |
 | [react](.agents/skills/react/SKILL.md) | Writing or changing components, views or hooks |
 | [nodejs](.agents/skills/nodejs/SKILL.md) | Writing or changing backend code, scripts, environment variables or dependencies |
+| [impeccable](.claude/skills/impeccable/SKILL.md) | Designing, reviewing or polishing screens and components. Third-party: do not edit its files. Where it disagrees with the constitution, the specs or the rules above, they prevail |
 
 ## Workflow
 

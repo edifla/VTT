@@ -254,7 +254,7 @@ const rulesClient = createRulesClient({ apiKey: environment.rulesApiKey });
 
 ## Enforcement
 
-`packages/eslint-config` enforces these standards as errors, so that they do not depend on review. Comments that disable rules are ignored.
+`packages/eslint-config` enforces these standards as errors, so that they do not depend on review. Comments that disable rules are ignored. The only source code outside the lint is `.claude/skills/impeccable`, which is third-party.
 
 | Standard | ESLint rule |
 | --- | --- |
