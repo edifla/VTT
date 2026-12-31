@@ -253,5 +253,6 @@ Resumo da [constituição do projeto](.specify/memory/constitution.md):
 - **Sistema pf1 do Foundry:** serve como referência de comportamento. Seu código é GPLv3 e não é copiado aqui.
 - **Arte:** a licença e o crédito de cada arquivo ficam registrados junto dele.
 - **Fonte:** Alegreya Sans, da Huerta Tipográfica, sob a SIL Open Font License 1.1.
+- **Skill de design:** [Impeccable](https://github.com/pbakaus/impeccable) 4.13.22, de Paul Bakaus, sob a Apache License 2.0, copiada sem alterações do commit `98b3a9d307d5e2477bac5fba66b557c8728bf3ad`. Usada só no desenvolvimento.
 
 Projeto pessoal e não comercial, sem vínculo com a Paizo Inc., a Foundry Gaming LLC ou a Larian Studios. Pathfinder é marca registrada da Paizo Inc.

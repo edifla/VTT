@@ -6,7 +6,8 @@
 │   ├── rules/              mandatory rules
 │   └── skills/             guides loaded by type of work
 ├── .claude/
-│   └── agents/             reviewer and fixer agents
+│   ├── agents/             reviewer and fixer agents, and those of the impeccable skill
+│   └── skills/             third-party skills, copied without changes
 ├── .specify/
 │   └── memory/             project constitution
 ├── backend/
