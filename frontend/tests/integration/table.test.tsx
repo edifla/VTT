@@ -27,6 +27,7 @@ describe('table of the player', () => {
     stubServer({ 'GET /api/session': () => Response.json({ id: 'ana', name: 'Ana', role: 'player' }) });
     render(<AppView />);
     await vi.waitFor(() => { FakeSocket.last.open(); });
+    FakeSocket.last.receive({ type: 'presence.updated', participants: [{ name: 'Ana', color: 'coral', isConnected: true, isMe: true }] });
     FakeSocket.last.receive({ type: 'scene.loaded', scene: SCENE });
     showWarriorAt(0, 7);
     await screen.findByRole('img', { name: 'Mapa: Sala da tocha' });

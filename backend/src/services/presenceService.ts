@@ -1,8 +1,15 @@
-import type { GmServerMessage } from '@vtt/shared';
+import type { ServerMessage } from '@vtt/shared';
 import { listParticipants } from '../data/participantData.js';
+import type { Actor } from '../types/Actor.js';
+import type { StoredParticipant } from '../types/StoredParticipant.js';
 import type { TableConnection } from '../types/TableConnection.js';
 import type { World } from '../types/World.js';
 import type { SessionService } from './sessionService.js';
+
+function listGmFirst(world: World): StoredParticipant[] {
+  const participants = listParticipants(world);
+  return [...participants.filter(({ role }) => role === 'gm'), ...participants.filter(({ role }) => role !== 'gm')];
+}
 
 export class PresenceService {
   private readonly connections = new Set<TableConnection>();
@@ -18,13 +25,13 @@ export class PresenceService {
   connect(connection: TableConnection): void {
     const isArrival = !this.isConnected(connection.participantId);
     this.connections.add(connection);
-    if (isArrival) this.tellGm();
-    else if (connection.isGm) connection.send(this.describe());
+    if (isArrival) this.tellEveryone();
+    else connection.send(this.describe(connection));
   }
 
   disconnect(connection: TableConnection): void {
     const wasConnected = this.connections.delete(connection);
-    if (wasConnected && !this.isConnected(connection.participantId)) this.tellGm();
+    if (wasConnected && !this.isConnected(connection.participantId)) this.tellEveryone();
   }
 
   isActive(connection: TableConnection): boolean {
@@ -48,18 +55,16 @@ export class PresenceService {
     }
   }
 
-  tellGm(): void {
-    const message = this.describe();
-    for (const connection of this.connections) {
-      if (connection.isGm) connection.send(message);
-    }
+  tellEveryone(): void {
+    this.connections.forEach((connection) => { connection.send(this.describe(connection)); });
   }
 
-  private describe(): GmServerMessage {
-    const participants = listParticipants(this.world);
-    return {
-      type: 'presence.updated',
-      participants: participants.map(({ id, name }) => ({ id, name, isConnected: this.isConnected(id) })),
-    };
+  private describe({ participantId, isGm }: Actor): ServerMessage {
+    const type = 'presence.updated';
+    const participants = listGmFirst(this.world).map(({ id, name, color }) => ({
+      id, name, color, isConnected: this.isConnected(id), isMe: id === participantId,
+    }));
+    if (isGm) return { type, participants };
+    return { type, participants: participants.map(({ name, color, isConnected, isMe }) => ({ name, color, isConnected, isMe })) };
   }
 }

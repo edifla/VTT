@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { GmServerMessage, GmToken, PlayerServerMessage, PlayerToken, ServerMessage } from '../../src/index.js';
 import { gmServerMessageSchema, playerServerMessageSchema, serverMessageSchema } from '../../src/index.js';
-import { COMMON_MESSAGES, GM_MESSAGES, GM_TOKEN, PLAYER_MESSAGES, PLAYER_TOKEN } from '../support/examples.js';
+import { COMMON_MESSAGES, GM_MESSAGES, GM_TOKEN, PLAYER_MESSAGES, PLAYER_PRESENCE, PLAYER_TOKEN } from '../support/examples.js';
 
 describe('messages by recipient', () => {
   it.each([...COMMON_MESSAGES, ...PLAYER_MESSAGES])('lets a player receive $type', (message) => {
@@ -20,6 +20,12 @@ describe('messages by recipient', () => {
     const message = { type: 'view.updated', revision: 1, tokens: [PLAYER_TOKEN], lights: [] };
 
     expect(gmServerMessageSchema.safeParse(message).success).toBe(false);
+  });
+
+  it.each(['id', 'hasPassword', 'requiresPassword', 'role'])('refuses to send the %s of a participant to a player', (field) => {
+    const message = { type: 'presence.updated', participants: [{ ...PLAYER_PRESENCE, [field]: 'value' }] };
+
+    expect(playerServerMessageSchema.safeParse(message).success).toBe(false);
   });
 
   it('refuses a token without owner that still carries the field', () => {

@@ -12,7 +12,7 @@ describe('DELETE /api/players/:id', () => {
 
   it('ends the sessions of the player and gives the tokens to the GM, on the same place', async () => {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [GM, ANA, BIA] });
+    world.participants.set({ schemaVersion: 2, participants: [GM, ANA, BIA] });
     const before = world.scene.get().tokens;
     const owners = ['ana', 'bia'];
     world.scene.set({

@@ -16,7 +16,7 @@ describe('finishWrites', () => {
     const logError = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     const blocked = await openTestWorld(inFolder('blocked'));
     const healthy = await openTestWorld(inFolder('healthy'));
-    [blocked, healthy].forEach(({ participants }) => { participants.set({ schemaVersion: 1, participants: [GM] }); });
+    [blocked, healthy].forEach(({ participants }) => { participants.set({ schemaVersion: 2, participants: [GM] }); });
     await rm(inFolder('blocked', 'default', 'world.json'));
     await mkdir(inFolder('blocked', 'default', 'world.json', 'content'), { recursive: true });
 

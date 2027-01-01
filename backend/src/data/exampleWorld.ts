@@ -7,18 +7,20 @@ import type { SceneFile } from '../types/SceneFile.js';
 import type { SessionsFile } from '../types/SessionsFile.js';
 import type { WorldFile } from '../types/WorldFile.js';
 import { moveIntoPlace, writeJsonAtomically } from './jsonFile.js';
+import { SCENE_VERSION, WORLD_VERSION } from './schemaVersion.js';
 
 const EXAMPLE_ASSETS = fileURLToPath(new URL('../../assets/example', import.meta.url));
-const EMPTY_WORLD: WorldFile = { schemaVersion: 1, participants: [] };
+const EMPTY_WORLD: WorldFile = { schemaVersion: WORLD_VERSION, participants: [] };
 
 export const NO_SESSIONS: SessionsFile = { schemaVersion: 1, sessions: [] };
 
 export const EXAMPLE_SCENE: SceneFile = {
-  schemaVersion: 1,
+  schemaVersion: SCENE_VERSION,
   id: 'example',
   name: 'Sala da tocha',
   columns: 20,
   rows: 15,
+  metersPerSquare: 1.5,
   backgroundUrl: '/world-assets/map.svg',
   walls: [{ id: 'wall', from: { x: 10, y: 3 }, to: { x: 10, y: 12 } }],
   lights: [

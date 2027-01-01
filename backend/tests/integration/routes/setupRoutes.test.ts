@@ -18,6 +18,16 @@ describe('POST /api/setup', () => {
     expect(session.json()).toEqual({ id: expect.any(String) as string, name: 'Mestre', role: 'gm' });
   });
 
+  it('gives the GM the color of the GM', async () => {
+    const world = createMemoryWorld();
+    const { app, services } = await createTestApp(world);
+    const payload = { code: services.setup.code, password: PASSWORD };
+
+    await app.inject({ method: 'POST', url: '/api/setup', payload });
+
+    expect(world.participants.get().participants).toMatchObject([{ role: 'gm', color: 'amber' }]);
+  });
+
   it('stores the password only as a hash', async () => {
     const world = createMemoryWorld();
     const { app, services } = await createTestApp(world);

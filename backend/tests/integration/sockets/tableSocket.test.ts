@@ -38,20 +38,19 @@ describe('connection to the table', () => {
     expect(services.presence.isConnected('gm')).toBe(false);
   });
 
-  it('shows the GM who is connected, and nothing to the player', async () => {
+  it('shows who is connected to the GM and to the player, who receives no id and nothing about passwords', async () => {
     const gm = await openTable(address, enter('gm'));
     const ana = await openTable(address, enter('ana'));
-    const listPresence = (): unknown[] => gm.messages.filter((message) => JSON.stringify(message).includes('presence'));
-    await vi.waitFor(() => { expect(listPresence()).toHaveLength(2); });
+    const mestre = { name: 'Mestre', color: 'amber', isConnected: true, isMe: true };
+    const player = { name: 'Ana', color: 'coral', isConnected: true, isMe: true };
+    const forAna = { type: 'presence.updated', participants: [{ ...mestre, isMe: false }, player] };
+    await vi.waitFor(() => { expect(ana.messages).toContainEqual(forAna); });
 
     ana.socket.close();
 
-    await vi.waitFor(() => { expect(listPresence()).toHaveLength(3); });
-    const isAnaConnected = [false, true, false];
-    expect(listPresence()).toMatchObject(isAnaConnected.map((isConnected) => ({
-      type: 'presence.updated', participants: [{ id: 'gm', isConnected: true }, { id: 'ana', isConnected }],
-    })));
-    expect(JSON.stringify(ana.messages)).not.toContain('presence');
+    const away = { ...player, isConnected: false, isMe: false };
+    const forGm = { type: 'presence.updated', participants: [{ ...mestre, id: 'gm' }, { ...away, id: 'ana' }] };
+    await vi.waitFor(() => { expect(gm.messages.at(-1)).toEqual(forGm); });
   });
 
   it('disconnects a player as soon as the GM removes the registration', async () => {

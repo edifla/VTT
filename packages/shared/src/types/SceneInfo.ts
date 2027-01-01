@@ -11,6 +11,7 @@ export const sceneInfoSchema = z.strictObject({
   name: z.string(),
   columns: sideSchema,
   rows: sideSchema,
+  metersPerSquare: z.number().positive(),
   backgroundUrl: localUrlSchema,
   walls: z.array(wallSchema),
 });

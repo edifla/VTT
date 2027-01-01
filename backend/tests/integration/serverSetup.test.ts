@@ -56,7 +56,7 @@ describe('first setup in the terminal', () => {
 
   it('shows no code when the GM already has a password', async () => {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [GM] });
+    world.participants.set({ schemaVersion: 2, participants: [GM] });
     await saveWorld(world);
 
     ({ app } = await import('../../src/server.js'));

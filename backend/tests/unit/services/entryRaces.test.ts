@@ -25,7 +25,7 @@ describe('requests at the same time', () => {
     const world = createMemoryWorld([GM, { ...ANA, passwordHash: await hashPassword('tocha') }]);
     const login = createServices(world).entry.login({ ...LOGIN, password: 'tocha' });
 
-    world.participants.set({ schemaVersion: 1, participants });
+    world.participants.set({ schemaVersion: 2, participants });
 
     await expect(login).rejects.toThrow('INVALID_CREDENTIALS');
     expect(world.sessions.get().sessions).toEqual([]);

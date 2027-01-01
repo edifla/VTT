@@ -8,7 +8,7 @@ describe('GET /world-assets', () => {
   const inFolder = useTemporaryFolder();
   const open = async () => {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [ANA, { ...ANA, id: 'gm', name: 'Mestre', role: 'gm', passwordHash: 'hash' }] });
+    world.participants.set({ schemaVersion: 2, participants: [ANA, { ...ANA, id: 'gm', name: 'Mestre', role: 'gm', passwordHash: 'hash' }] });
     const { app, services } = await createTestApp(world);
     const cookies = { vtt_session: services.sessions.start({ participantId: 'ana', previousToken: undefined }) };
     return { app, cookies };

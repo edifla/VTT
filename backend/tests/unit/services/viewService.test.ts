@@ -14,11 +14,12 @@ describe('ViewService', () => {
   it('starts with the scene and the view, without the tokens in the scene', () => {
     const services = createServices(createTableWorld());
     const ana = connectWithSession(services, 'ana');
+    ana.messages.length = 0;
 
     services.views.welcome(ana);
 
     expect(ana.messages).toMatchObject([
-      { type: 'scene.loaded', scene: { id: 'example', columns: 20, rows: 15 } },
+      { type: 'scene.loaded', scene: { id: 'example', columns: 20, rows: 15, metersPerSquare: 1.5 } },
       { type: 'view.updated', revision: 0, tokens: [{ id: 'warrior' }] },
     ]);
     expect(ana.messages[0]).not.toHaveProperty('scene.tokens');

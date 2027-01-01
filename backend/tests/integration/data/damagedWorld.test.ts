@@ -12,7 +12,7 @@ describe('damaged world', () => {
 
   beforeEach(async () => {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [GM] });
+    world.participants.set({ schemaVersion: 2, participants: [GM] });
     world.sessions.set({ schemaVersion: 1, sessions: [] });
     await saveWorld(world);
   });

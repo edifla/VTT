@@ -28,7 +28,7 @@ describe('server shutdown', () => {
       openWorld: () => Promise.resolve(world),
     }));
     ({ app } = await import('../../src/server.js'));
-    world.participants.set({ schemaVersion: 1, participants: [GM] });
+    world.participants.set({ schemaVersion: 2, participants: [GM] });
 
     await app.close();
 

@@ -13,7 +13,7 @@ describe('/api/session', () => {
 
   it('keeps the session after the server restarts', async () => {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [GM, ANA] });
+    world.participants.set({ schemaVersion: 2, participants: [GM, ANA] });
     const cookies = readCookie(await (await createTestApp(world)).app.inject(LOGIN));
     await saveWorld(world);
     const { app } = await createTestApp(await openTestWorld(inFolder()));

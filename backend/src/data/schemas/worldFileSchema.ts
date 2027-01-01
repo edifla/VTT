@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { ZodType } from 'zod';
 import { hasUniqueValues } from '../uniqueValues.js';
-import { storedParticipantSchema } from './storedParticipantSchema.js';
+import { WORLD_VERSION } from '../schemaVersion.js';
+import { upgradeWorld } from '../upgradeFiles.js';
+import { participantV1Schema, storedParticipantSchema } from './storedParticipantSchema.js';
 import type { WorldFile } from '../../types/WorldFile.js';
 
 const participantsSchema = z
@@ -13,4 +15,11 @@ const participantsSchema = z
     'A world with participants has exactly one GM',
   );
 
-export const worldFileSchema = z.strictObject({ schemaVersion: z.literal(1), participants: participantsSchema }) satisfies ZodType<WorldFile>;
+const currentSchema = z.strictObject({ schemaVersion: z.literal(WORLD_VERSION), participants: participantsSchema });
+
+const firstSchema = z.strictObject({ schemaVersion: z.literal(1), participants: z.array(participantV1Schema) });
+
+export const worldFileSchema = z.union([
+  currentSchema,
+  firstSchema.transform(upgradeWorld).pipe(currentSchema),
+]) satisfies ZodType<WorldFile>;

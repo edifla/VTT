@@ -35,7 +35,7 @@ describe('openWorld', () => {
     const scene = world.scene.get();
     const tokens = scene.tokens.map((token) => ({ ...token, position: { column: 1, row: 2 }, ownerId: 'ana' }));
     const changed = { ...scene, tokens, lights: scene.lights.map((light) => ({ ...light, isLit: false })) };
-    world.participants.set({ schemaVersion: 1, participants: [GM, ANA] });
+    world.participants.set({ schemaVersion: 2, participants: [GM, ANA] });
     world.scene.set(changed);
     world.sessions.set({ schemaVersion: 1, sessions: [SESSION] });
     await saveWorld(world);

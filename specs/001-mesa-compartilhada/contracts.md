@@ -11,7 +11,7 @@ Definidos uma única vez em `packages/shared`. O servidor valida toda entrada, e
 | `POST /api/session` | Qualquer pessoa | `{ participantId, password? }` | `200` com `{ id, name, role }` |
 | `GET /api/session` | Participante | | `200` com `{ id, name, role }` |
 | `DELETE /api/session` | Participante | | `204` |
-| `GET /api/players` | Mestre | | `200` com `[{ id, name, hasPassword, isConnected }]` |
+| `GET /api/players` | Mestre | | `200` com `[{ id, name, color, hasPassword, isConnected }]` |
 | `POST /api/players` | Mestre | `{ name, password? }` | `201` com o jogador |
 | `PATCH /api/players/:id` | Mestre | `{ name?, password? }` | `200` com o jogador |
 | `DELETE /api/players/:id` | Mestre | | `204` |
@@ -51,15 +51,17 @@ Endereço: `/api/table`, autenticado pelo cookie de sessão. Cada mensagem é um
 
 | Tipo | Quando | Campos |
 | --- | --- | --- |
-| `scene.loaded` | Ao conectar | `scene: { id, name, columns, rows, backgroundUrl, walls }` |
+| `scene.loaded` | Ao conectar | `scene: { id, name, columns, rows, metersPerSquare, backgroundUrl, walls }` |
 | `view.updated` | Ao conectar e quando a visão do participante muda | `revision`, `tokens`, `lights` |
-| `presence.updated` | Só para o mestre, quando alguém entra, sai ou muda de nome | `participants: [{ id, name, isConnected }]` |
+| `presence.updated` | Ao conectar e quando alguém entra, sai, é cadastrado, renomeado ou removido | `participants: [{ name, color, isConnected, isMe }]` |
 | `command.accepted` | Comando aplicado | `commandId` |
 | `command.rejected` | Comando recusado | `commandId`, `reason` |
 
 `view.updated` traz a visão completa. O navegador substitui a anterior e ignora uma revisão menor que a atual. Ao reconectar, a numeração recomeça.
 
 Para o jogador, cada token leva `id`, `name`, `imageUrl`, `position` e `isMine`. O mestre recebe também `ownerId`.
+
+`presence.updated` vai para todos e traz a lista completa: o mestre primeiro e os jogadores na ordem do cadastro. `isMe` marca quem recebe a mensagem. O mestre recebe também o `id` de cada participante. O jogador recebe só os quatro campos da tabela, sem `id` e sem nenhuma informação sobre senha.
 
 ### Motivos de recusa
 

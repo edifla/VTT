@@ -4,7 +4,7 @@ import { ANA, GM } from '../../support/participants.js';
 import { createPlayersApp } from '../../support/playersApp.js';
 import { login } from '../../support/testApp.js';
 
-const BIA = { ...ANA, id: 'bia', name: 'Bia', passwordHash: 'hash' };
+const BIA = { ...ANA, id: 'bia', name: 'Bia', color: 'blue', passwordHash: 'hash' } as const;
 
 describe('PATCH /api/players/:id', () => {
   it.each(['Bianca', 'BIA'])('renames a player to %s and keeps the password and the session', async (name) => {
@@ -14,7 +14,7 @@ describe('PATCH /api/players/:id', () => {
 
     const response = await request('PATCH', '/bia', { name });
 
-    expect(response.json()).toEqual({ id: 'bia', name, hasPassword: true, isConnected: false });
+    expect(response.json()).toEqual({ id: 'bia', name, color: 'blue', hasPassword: true, isConnected: false });
     expect(world.participants.get().participants).toEqual([GM, ANA, { ...BIA, name }]);
     expect(services.sessions.find(token)?.id).toBe('bia');
   });

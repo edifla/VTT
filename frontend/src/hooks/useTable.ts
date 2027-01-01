@@ -31,7 +31,7 @@ function createListeners(
     onScene(scene) { update((current) => receiveScene(current, scene)); },
     onView(view) { update((current) => receiveView(current, view)); },
     onPresence(participants) {
-      change({ connectedIds: participants.filter(({ isConnected }) => isConnected).map(({ id }) => id) });
+      change({ connectedIds: participants.flatMap(({ id, isConnected }) => (isConnected && id !== undefined ? [id] : [])) });
     },
     onDisconnected() { change({ connectedIds: null, isLost: true }); },
     onRefused() { change({ error: REFUSED }); },
