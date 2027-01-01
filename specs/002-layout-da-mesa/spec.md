@@ -2,9 +2,9 @@
 
 **Branch**: definido por issue no Jira
 **Criada em**: 2026-12-31
-**Status**: Em revisão
+**Status**: Aprovada
 **Entrada**: "Layout da mesa na linha do Foundry: mapa na tela inteira, ferramentas à esquerda e painel com abas à direita."
-**Documentos**: [desenho aprovado e decisões](design.md)
+**Documentos**: [desenho aprovado e decisões](design.md), [tarefas](tasks.md)
 
 ## Objetivo
 
@@ -178,4 +178,4 @@ O mestre escolhe a ferramenta Luzes e acende ou apaga a tocha em um painel peque
 
 - **Como selecionar um token?** Clicando nele no mapa, e não por uma lista.
 - **O jogador vê quem está conectado?** Sim.
-- **A ficha está aprovada?** Ainda não. O desenho dela será melhorado depois.
+- **A ficha está aprovada?** Ainda não. O dono aprovou o layout com a ressalva de que a ficha será redesenhada (VTT-43).

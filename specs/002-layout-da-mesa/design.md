@@ -1,6 +1,6 @@
 # Desenho 002: Layout da mesa
 
-Desenho feito na VTT-35 com a skill Impeccable e avaliado pelo dono do projeto em 2026-12-31. A organização segue a do Foundry, sem copiar logotipo, ícones ou arte. Nomes, números e retratos são exemplos.
+Desenho feito na VTT-35 com a skill Impeccable e aprovado pelo dono do projeto em 2027-01-01, exceto a ficha. A organização segue a do Foundry, sem copiar logotipo, ícones ou arte. Nomes, números e retratos são exemplos.
 
 O [desenho interativo](https://claude.ai/artifact/XpEJmKtrJqudtAHbB2rp5r) é particular: só o dono o abre, até compartilhá-lo.
 
@@ -10,7 +10,7 @@ O [desenho interativo](https://claude.ai/artifact/XpEJmKtrJqudtAHbB2rp5r) é par
 | --- | --- |
 | Mapa, ferramentas, abas, lista "Na mesa", menu do token, janela de jogadores, Luzes e Ajustes | Entram na [spec 002](spec.md) |
 | Chat e dados, combate, lista de personagens, cenas, Medir e Paredes | Só o desenho. Cada um terá a própria spec |
-| Ficha | **Desenho não aprovado.** Precisa de muitas melhorias, que ficam para depois |
+| Ficha | **Desenho não aprovado.** Será redesenhada na VTT-43 |
 
 ## Telas
 
