@@ -5,10 +5,10 @@ Cada tarefa é uma issue, um branch e um pull request, com testes incluídos. Os
 | Tarefa | Jira | Entrega | Depende de | Histórias |
 | --- | --- | --- | --- | --- |
 | T01 | VTT-36 | Plano técnico | | Todas |
-| T02 | VTT-37 | Cor e presença dos participantes para todos, no servidor | T01 | 3 |
+| T02 | VTT-37 | Cor e presença dos participantes para todos e metros por quadrado, no servidor | T01 | 3, 5 |
 | T03 | VTT-38 | Mapa na tela inteira, ferramentas e painel com abas | T01 | 1 |
 | T04 | VTT-39 | Selecionar o token no mapa e menu "Quem controla" | T02, T03 | 2 |
-| T05 | VTT-40 | Ferramenta Luzes | T03 | 5 |
+| T05 | VTT-40 | Ferramenta Luzes | T02, T03 | 5 |
 | T06 | VTT-41 | Lista "Na mesa" e janela de jogadores | T02, T03 | 3, 4 |
 | T07 | VTT-42 | Conferência de tela pequena, acessibilidade e desempenho | T04, T05, T06 | Todas |
 
@@ -19,6 +19,7 @@ flowchart LR
     T01 --> T02 --> T06
     T01 --> T03 --> T06
     T02 --> T04
+    T02 --> T05
     T03 --> T04 --> T07
     T03 --> T05 --> T07
     T06 --> T07

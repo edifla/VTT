@@ -7,9 +7,9 @@
 
 ## Resumo
 
-O mapa passa a ocupar a janela, e o React desenha ferramentas, abas, lista e janelas por cima dele. Sobre cada token fica um botão HTML transparente, que dá acesso por teclado e leitor de tela.
+O mapa passa a ocupar a janela, e o React desenha ferramentas, abas, lista e janelas por cima dele. Sobre cada token que o participante pode mover fica um botão HTML transparente, que dá acesso por teclado e leitor de tela.
 
-No servidor, mudam duas coisas: cada participante ganha uma cor gravada, e o aviso de quem está na mesa passa a ir para todos. As regras de movimento, luz e visão não mudam.
+No servidor, mudam três coisas: cada participante ganha uma cor gravada, a cena passa a guardar quantos metros tem um quadrado, e o aviso de quem está na mesa passa a ir para todos. As regras de movimento, luz e visão não mudam.
 
 O navegador do jogador continua recebendo o mapa inteiro e as paredes, por decisão do dono. Veja [Mapa e paredes](#mapa-e-paredes-exceção-ao-princípio-iv).
 
@@ -49,11 +49,17 @@ Cada uma entra na tarefa que a usa pela primeira vez. As versões exatas ficam n
 
 O nome da pessoa aparece sempre ao lado da cor. Quem está fora da mesa tem o marcador vazado e o texto "fora".
 
-### Mundos já criados
+## Dados: metros por quadrado
 
-1. `world.json` passa de `schemaVersion` 1 para 2. Os outros arquivos continuam na versão 1.
-2. A leitura aceita as duas versões. Um arquivo na versão 1 é convertido na memória, com as cores dadas na ordem do cadastro.
-3. O arquivo muda no disco só na próxima gravação normal. Antes disso, reiniciar repete a conversão e dá as mesmas cores.
+- `scene.json` ganha o campo `metersPerSquare`, um número maior que zero. Na cena de exemplo e nas cenas já criadas, vale 1,5.
+- A medida é um dado da cena, como no Foundry, e não uma regra no código. Assim, outro sistema de jogo pode usar outra.
+- Posições e alcances continuam gravados e calculados em quadrados. A tela só multiplica para mostrar: 8 quadrados aparecem como "12 m", com vírgula decimal quando preciso.
+
+## Mundos já criados
+
+1. `world.json` e `scene.json` passam de `schemaVersion` 1 para 2. `sessions.json` continua na versão 1.
+2. A leitura aceita as duas versões. Um arquivo na versão 1 é convertido na memória: as cores são dadas na ordem do cadastro, e a cena recebe 1,5 metro por quadrado.
+3. Cada arquivo muda no disco só na próxima gravação normal dele. Antes disso, reiniciar repete a conversão e dá o mesmo resultado.
 4. O backup da abertura é feito antes de qualquer gravação, portanto guarda o arquivo original. Os backups antigos continuam válidos, porque passam pela mesma leitura.
 
 A função que escolhe a cor fica em `backend/src/data`, pois a conversão e o cadastro a usam, e `data` não pode importar de `services`.
@@ -81,6 +87,7 @@ Passa a ser enviada a todos. Como já acontece com os tokens, há um formato par
 
 ### Outras mudanças
 
+- `scene.loaded` passa a levar `metersPerSquare` na cena, para mestre e jogador.
 - `GET`, `POST` e `PATCH` de `/api/players`, exclusivas do mestre, passam a devolver também `color`.
 - `GET /api/entry` não muda. A tela de entrada precisa saber quem usa senha antes do login, como aprovado na spec 001. Dentro da mesa, o jogador não recebe esse dado.
 
@@ -89,7 +96,7 @@ Passa a ser enviada a todos. Como já acontece com os tokens, há um formato par
 ### Estrutura
 
 ```text
-backend/src/data/       participantColor, schemas/worldFileSchema (versões 1 e 2)
+backend/src/data/       participantColor, schemas/worldFileSchema e sceneFileSchema (versões 1 e 2)
 packages/shared/src/    types/ParticipantColor, types/Presence (jogador e mestre)
 frontend/src/
 ├── view/         TableView
@@ -147,15 +154,16 @@ O desenho aprovado não mostra a mensagem de resultado. Ela foi acrescentada por
 
 ### Tokens
 
-- Uma camada HTML sobre o mapa tem um botão para cada token que o participante vê. O nome lido é, por exemplo, "Guerreira, coluna 8, linha 5".
+- Uma camada HTML sobre o mapa tem um botão para cada token que o participante pode mover: todos, para o mestre, e só os dele, para o jogador. O nome lido é, por exemplo, "Guerreira, coluna 8, linha 5".
 - A camada é vizinha do elemento do mapa, e não filha: ele tem `role="img"`, que esconde dos leitores de tela o que está dentro.
+- Os tokens que o jogador vê, mas não controla, têm só o nome escrito embaixo, sem botão. O Tab não passa por eles, por decisão do dono. Por isso, quem usa leitor de tela não é avisado deles.
 - A própria camada recebe o foco antes dos tokens, com o nome "Vista do mapa" e um contorno visível. É esse o "foco no mapa" que desloca a câmera. O elemento com `role="img"` não recebe foco. A T03 cria a camada, e a T04 acrescenta os botões dos tokens.
 - A camada não recebe o mouse. Clique, arraste e botão direito continuam no mapa, que já sabe qual token está em cada quadrado.
 - A camada fica parada sobre a área do mapa. Os botões dentro dela acompanham a câmera com uma única transformação, aplicada no mesmo quadro em que o PixiJS desenha.
 - Enter ou Espaço seleciona, com `aria-pressed`. Com o foco em um token, as setas movem o token selecionado. O resultado é anunciado na área de mensagens.
 - A camada usa `role="application"`, para que o leitor de tela entregue as setas à mesa. O uso das teclas é descrito nela.
 - Se o token que recebe o foco pelo teclado estiver fora da área livre, a câmera vai até ele. A camada usa `overflow: clip`, para o navegador não rolar o mapa por conta própria.
-- O nome visível sob o token fica nesse mesmo botão, em tamanho legível em qualquer zoom.
+- O nome visível sob cada token fica nessa camada, em tamanho legível em qualquer zoom.
 - O token selecionado tem anel amarelo e mais grosso. O foco do teclado tem contorno próprio.
 
 A seleção vale enquanto o token está na visão recebida e o participante pode movê-lo. Se isso deixa de ser verdade, a seleção e o menu fecham.
@@ -220,9 +228,9 @@ O número de tarefas é uma estimativa.
 
 | Princípio | Situação | Como |
 | --- | --- | --- |
-| I. PF1e separado | Atende | Nenhuma regra de PF1e. O alcance da luz aparece em quadrados, pois a conversão para metros é do sistema de jogo |
-| II. Paridade com o Foundry | Atende | Mesma organização da tela. O jogador só seleciona os tokens dele, e o mestre, qualquer um |
-| III. Spec antes do código | Atende | Spec aprovada no pull request #26. Este plano não a altera |
+| I. PF1e separado | Atende | Nenhuma regra de PF1e. A medida do quadrado em metros é um dado da cena |
+| II. Paridade com o Foundry | Atende | Mesma organização da tela. O jogador só seleciona os tokens dele, e o mestre, qualquer um. A medida do quadrado fica na cena |
+| III. Spec antes do código | Atende | Spec aprovada no pull request #26. Este pull request a atualiza com duas respostas do dono |
 | IV. Servidor é a autoridade | **Exceção parcial** | O servidor valida toda ação e omite id e senha dos demais. O mapa, as paredes e as luzes são a [exceção aprovada](#mapa-e-paredes-exceção-ao-princípio-iv) |
 | V. Testes | Atende | Testes em todas as tarefas, com cobertura mínima de 80% |
 | VI. Tipagem de ponta a ponta | Atende | Cor e presença definidas uma vez em `packages/shared` |
@@ -233,8 +241,8 @@ O número de tarefas é uma estimativa.
 
 | Nível | O que cobre |
 | --- | --- |
-| Unidade | Escolha da cor, conversão do mundo, câmera e área livre, setas no mapa e no token, limites da janela, teclas do menu, preferência do painel com armazenamento bloqueado |
-| Integração | Mundo e backup na versão 1, presença para mestre e jogador, nenhum dado de senha ou `id` para o jogador, mesa com conexão perdida |
+| Unidade | Escolha da cor, conversão do mundo e da cena, alcance em metros, câmera e área livre, setas no mapa e no token, limites da janela, teclas do menu, preferência do painel com armazenamento bloqueado |
+| Integração | Mundo, cena e backup na versão 1, presença para mestre e jogador, nenhum dado de senha ou `id` para o jogador, mesa com conexão perdida |
 | E2E | Um percurso para cada história da spec, só com mouse e só com teclado, e a cor da tela fora do mapa. Na T03, só com teclado: chegar ao mapa com Tab, deslocar até uma área sem token e aproximá-la |
 
 - **SC-002:** em 1024 × 640 e 1440 × 900, com o painel aberto e recolhido, o centro de cada botão deve responder ao clique no próprio botão.
@@ -243,24 +251,24 @@ O número de tarefas é uma estimativa.
 - **SC-005:** `npm run benchmark` antes e depois, na mesma máquina. A medição em 8 GB com vídeo integrado já estava pendente na spec 001 e continua, pois o dono não tem essa máquina.
 - Os testes atuais usam a lista de tokens e o tamanho antigo do mapa. Cada tarefa troca os que dependem do que ela retira. O teste de mesa cheia usa telas de 320 × 480, abaixo do mínimo desta spec, e a T03 as ajusta.
 
-## Como a spec foi interpretada
+## Decisões do dono sobre a spec
 
-Ao aprovar o plano, o dono confirma também estes pontos:
+Dadas em 2027-01-01:
 
-1. **Token que o jogador não controla:** o Tab chega até ele e o nome é lido, mas Enter não o seleciona.
-2. **Alcance da luz:** o desenho mostra "alcança 12 m". A tela vai mostrar "alcança 8 quadrados", pelo princípio I.
+1. **Token que o jogador não controla:** o Tab não chega até ele. O cenário 6 da história 2 foi atualizado.
+2. **Alcance da luz:** aparece em metros, como no desenho.
 3. **85% de mapa livre (SC-003):** conta a área sem botões nem painéis por cima, mesmo que o mapa não a preencha.
 
 ## Ajustes propostos nas tarefas
 
-O Jira só muda depois da aprovação do dono. O [tasks.md](tasks.md) deste pull request já traz a nova dependência da T04.
+O Jira só muda depois da aprovação do dono. O [tasks.md](tasks.md) deste pull request já traz as novas dependências da T04 e da T05.
 
 | Tarefa | Ajuste |
 | --- | --- |
-| T02, VTT-37 | Incluir: o cadastro devolve a cor ao mestre, e um backup antigo continua utilizável. Como altera documentos da spec 001, o merge precisa da aprovação do dono |
+| T02, VTT-37 | Incluir: a cena guarda os metros por quadrado, também nas já criadas; o cadastro devolve a cor ao mestre; e um backup antigo continua utilizável. Como altera documentos da spec 001, o merge precisa da aprovação do dono |
 | T03, VTT-38 | Incluir: deslocar o mapa pelo teclado (com teste E2E), respostas do servidor visíveis sobre o mapa, licenças registradas, axe nos testes e telas de entrada sem mudança. Acrescentar FR-016 e FR-017 |
-| T04, VTT-39 | Passar a depender também da T02, de onde vêm os nomes e as cores do menu. Incluir o nome sob o token e o bloqueio sem conexão. Acrescentar FR-014 |
-| T05, VTT-40 | Incluir: alcance em quadrados e bloqueio sem conexão. Acrescentar FR-014 |
+| T04, VTT-39 | Passar a depender também da T02, de onde vêm os nomes e as cores do menu. Trocar o critério do Tab: alcança só os tokens que o participante pode mover. Incluir o nome sob o token e o bloqueio sem conexão. Acrescentar FR-014 |
+| T05, VTT-40 | Passar a depender também da T02, de onde vem a medida do quadrado. Incluir: alcance em metros e bloqueio sem conexão. Acrescentar FR-014 |
 | T06, VTT-41 | Incluir: mover a janela pelo teclado e nome longo com reticências. Acrescentar FR-011, FR-014, FR-015 e FR-016 |
 | T07, VTT-42 | Trocar o critério de desempenho por: comparar antes e depois na mesma máquina e registrar a pendência da máquina de 8 GB. Incluir a conferência com leitor de tela |
 
@@ -273,4 +281,4 @@ O painel provisório da T03 é uma segunda aba, para mestre e jogador. T04, T05 
 | Os botões dos tokens atrasarem em relação ao mapa | Mover os dois no mesmo quadro. Se ainda houver atraso, esconder os nomes durante o arraste da câmera |
 | O mapa na janela inteira reduzir os quadros por segundo | As texturas de luz crescem com a tela. Medir na T03, e não só na T07. A resolução delas é um único valor e pode ser reduzida |
 | O leitor de tela não entregar as setas | Uma pessoa confere com um leitor real já na T04, antes do fim da spec |
-| A conversão do mundo falhar | Backup antes da gravação e testes com arquivos da versão 1 |
+| A conversão do mundo ou da cena falhar | Backup antes da gravação e testes com arquivos da versão 1 |
