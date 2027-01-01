@@ -11,7 +11,7 @@ O mapa passa a ocupar a janela, e o React desenha ferramentas, abas, lista e jan
 
 No servidor, mudam duas coisas: cada participante ganha uma cor gravada, e o aviso de quem está na mesa passa a ir para todos. As regras de movimento, luz e visão não mudam.
 
-**Falta uma decisão do dono:** se o navegador do jogador continua recebendo o mapa inteiro e as paredes. Veja [Mapa e paredes](#mapa-e-paredes-decisão-do-dono).
+O navegador do jogador continua recebendo o mapa inteiro e as paredes, por decisão do dono. Veja [Mapa e paredes](#mapa-e-paredes-exceção-ao-princípio-iv).
 
 ## Bibliotecas novas
 
@@ -192,29 +192,29 @@ Cada toque fecha uma coisa só, nesta ordem: arraste em andamento, menu, janela.
 - Cada ícone é importado do próprio arquivo, e só os usados vão para o navegador.
 - `frontend/src/assets/CREDITS.md` registra Phosphor Icons, com o texto da licença MIT, e as duas famílias Alegreya. O README ganha a linha correspondente.
 
-## Mapa e paredes: decisão do dono
+## Mapa e paredes: exceção ao princípio IV
 
 Hoje o navegador do jogador recebe a imagem inteira do mapa e a posição de todas as paredes e luzes. A tela esconde o que ele não vê, mas alguém com conhecimento técnico pode encontrar. Os tokens ocultos **não** são enviados.
 
-Isso contraria o princípio IV. A exceção foi aprovada só para a spec 001, e esta spec precisa de uma nova decisão.
+Isso contraria o princípio IV. A exceção da spec 001 valia só para ela, e por isso o dono decidiu de novo, entre três opções:
 
 | Opção | O que o jogador ainda pode descobrir | Custo |
 | --- | --- | --- |
-| **A. Manter e renovar a exceção (recomendada)** | O mapa inteiro, as paredes e as luzes | Nenhum trabalho a mais |
+| **A. Manter e renovar a exceção (escolhida)** | O mapa inteiro, as paredes e as luzes | Nenhum trabalho a mais |
 | **B. Deixar de enviar só as paredes** | O mapa inteiro, onde as paredes costumam estar desenhadas | 1 a 2 tarefas a mais. O servidor calcula e envia a área visível de cada jogador a cada mudança. O contrato e o desenho da luz mudam |
 | **C. Enviar só o pedaço do mapa que ele vê** | Nada que esteja fora da vista | 3 a 5 tarefas a mais, antes do layout. O servidor recorta a imagem para cada jogador a cada movimento, com uma biblioteca de imagens. Usa mais processador e memória, e a meta de 200 ms teria de ser medida de novo |
 
 O número de tarefas é uma estimativa.
 
-**Recomendação: A.** Esta spec muda a tela, e não o que o servidor envia. A opção B custa trabalho e protege pouco, porque a imagem revela as paredes. A opção C resolve, mas merece uma spec própria.
+**Por que a A:** esta spec muda a tela, e não o que o servidor envia. A opção B custa trabalho e protege pouco, porque a imagem revela as paredes. A opção C resolve, mas merece uma spec própria.
 
-**Limites, se a opção A for aprovada:**
+**Limites da exceção:**
 
 - Vale só para a spec 002.
 - Portas secretas e outros elementos escondidos não podem usá-la. O servidor deve omiti-los.
 - A spec da ferramenta Paredes deve tratar o assunto de novo, antes de o mestre poder criar mapas com segredos.
 
-**Aprovação:** pendente. A opção escolhida e a data serão registradas aqui antes do merge. Se for B ou C, o plano e as tarefas serão revistos. Se for A, a frase de `.agents/rules/code-review.md` que cita só a spec 001 passará a citar também a 002.
+**Aprovação:** opção A, escolhida pelo dono do projeto em 2027-01-01. A regra de revisão em `.agents/rules/code-review.md` passa a citar também a spec 002.
 
 ## Verificação da constituição
 
@@ -223,7 +223,7 @@ O número de tarefas é uma estimativa.
 | I. PF1e separado | Atende | Nenhuma regra de PF1e. O alcance da luz aparece em quadrados, pois a conversão para metros é do sistema de jogo |
 | II. Paridade com o Foundry | Atende | Mesma organização da tela. O jogador só seleciona os tokens dele, e o mestre, qualquer um |
 | III. Spec antes do código | Atende | Spec aprovada no pull request #26. Este plano não a altera |
-| IV. Servidor é a autoridade | **Exceção pendente** | O servidor valida toda ação e omite id e senha dos demais. Falta a decisão sobre mapa e paredes |
+| IV. Servidor é a autoridade | **Exceção parcial** | O servidor valida toda ação e omite id e senha dos demais. O mapa, as paredes e as luzes são a [exceção aprovada](#mapa-e-paredes-exceção-ao-princípio-iv) |
 | V. Testes | Atende | Testes em todas as tarefas, com cobertura mínima de 80% |
 | VI. Tipagem de ponta a ponta | Atende | Cor e presença definidas uma vez em `packages/shared` |
 | VII. IA opcional | Não se aplica | Sem IA nesta spec |
