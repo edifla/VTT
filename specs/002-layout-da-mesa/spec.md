@@ -47,7 +47,7 @@ O participante seleciona um token clicando nele. O mestre escolhe quem controla 
 3. **Dado** esse menu, **quando** o mestre escolhe um jogador ou "Só o mestre", **então** o controle muda na hora, e a escolha atual aparece marcada.
 4. **Dado** esse menu, **quando** o mestre pressiona Esc ou clica fora, **então** o menu fecha sem mudar nada.
 5. **Dado** um token, **quando** o jogador clica nele com o botão direito, **então** não aparece nenhuma opção de mestre.
-6. **Dado** um participante que usa só o teclado, **quando** ele percorre a tela com Tab, **então** alcança cada token que vê, seleciona com Enter e move com as setas. O mestre abre o menu com a tecla de menu ou Shift+F10.
+6. **Dado** um participante que usa só o teclado, **quando** ele percorre a tela com Tab, **então** alcança cada token que pode mover, seleciona com Enter e move com as setas. O mestre abre o menu com a tecla de menu ou Shift+F10.
 7. **Dado** um jogador sem token, **quando** ele entra na mesa, **então** vê sobre o mapa o aviso de que o mestre ainda não lhe entregou um token.
 
 ---
@@ -179,3 +179,8 @@ O mestre escolhe a ferramenta Luzes e acende ou apaga a tocha em um painel peque
 - **Como selecionar um token?** Clicando nele no mapa, e não por uma lista.
 - **O jogador vê quem está conectado?** Sim.
 - **A ficha está aprovada?** Ainda não. O dono aprovou o layout com a ressalva de que a ficha será redesenhada (VTT-43).
+
+### 2027-01-01
+
+- **O jogador alcança com Tab os tokens que não controla?** Não. O Tab passa só pelos tokens dele. Os demais continuam visíveis no mapa.
+- **Em que unidade aparece o alcance da luz?** Em metros, como no desenho.
