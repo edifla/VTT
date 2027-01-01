@@ -110,13 +110,15 @@ As cores do desenho entram no tema com nomes novos. As atuais continuam, pois as
 - A página tem a altura da janela e não rola. Painéis, lista e janelas rolam por dentro.
 - De baixo para cima: mapa, botões dos tokens, ferramentas e painéis, avisos, janela de jogadores, menu do token.
 - Botões têm 44 × 44 pixels, e o painel da direita, 320 pixels de largura.
-- A ordem do Tab é: ferramentas, tokens, lista "Na mesa", zoom, abas e painel.
+- A ordem do Tab é: ferramentas, mapa, tokens, lista "Na mesa", zoom, abas e painel.
 
 ### Câmera e zoom
 
 - "Ver o mapa inteiro" encaixa o mapa na área livre, entre as ferramentas e as abas ou o painel aberto. É também a posição inicial.
 - Abrir ou recolher o painel não move o mapa.
 - Aproximar e afastar usam o centro da área livre e os limites atuais de zoom.
+- **Pelo teclado:** com o foco no mapa, as setas deslocam a câmera. A seta para a direita mostra o que está à direita. Cada toque desloca um décimo da área livre, e segurar a tecla continua o movimento. Assim, dá para centralizar qualquer área e aproximá-la com os botões, mesmo sem token nela.
+- O foco decide o que as setas fazem: no mapa, movem a câmera; em um token, nunca movem a câmera.
 
 ### Luz só dentro do mapa
 
@@ -147,9 +149,10 @@ O desenho aprovado não mostra a mensagem de resultado. Ela foi acrescentada por
 
 - Uma camada HTML sobre o mapa tem um botão para cada token que o participante vê. O nome lido é, por exemplo, "Guerreira, coluna 8, linha 5".
 - A camada é vizinha do elemento do mapa, e não filha: ele tem `role="img"`, que esconde dos leitores de tela o que está dentro.
-- Ela não recebe o mouse. Clique, arraste e botão direito continuam no mapa, que já sabe qual token está em cada quadrado.
-- Ela acompanha a câmera com uma única transformação, aplicada no mesmo quadro em que o PixiJS desenha.
-- Enter ou Espaço seleciona, com `aria-pressed`. As setas movem. O resultado é anunciado na área de mensagens.
+- A própria camada recebe o foco antes dos tokens, com o nome "Vista do mapa" e um contorno visível. É esse o "foco no mapa" que desloca a câmera. O elemento com `role="img"` não recebe foco. A T03 cria a camada, e a T04 acrescenta os botões dos tokens.
+- A camada não recebe o mouse. Clique, arraste e botão direito continuam no mapa, que já sabe qual token está em cada quadrado.
+- A camada fica parada sobre a área do mapa. Os botões dentro dela acompanham a câmera com uma única transformação, aplicada no mesmo quadro em que o PixiJS desenha.
+- Enter ou Espaço seleciona, com `aria-pressed`. Com o foco em um token, as setas movem o token selecionado. O resultado é anunciado na área de mensagens.
 - A camada usa `role="application"`, para que o leitor de tela entregue as setas à mesa. O uso das teclas é descrito nela.
 - Se o token que recebe o foco pelo teclado estiver fora da área livre, a câmera vai até ele. A camada usa `overflow: clip`, para o navegador não rolar o mapa por conta própria.
 - O nome visível sob o token fica nesse mesmo botão, em tamanho legível em qualquer zoom.
@@ -230,9 +233,9 @@ O número de tarefas é uma estimativa.
 
 | Nível | O que cobre |
 | --- | --- |
-| Unidade | Escolha da cor, conversão do mundo, câmera e área livre, limites da janela, teclas do menu, preferência do painel com armazenamento bloqueado |
+| Unidade | Escolha da cor, conversão do mundo, câmera e área livre, setas no mapa e no token, limites da janela, teclas do menu, preferência do painel com armazenamento bloqueado |
 | Integração | Mundo e backup na versão 1, presença para mestre e jogador, nenhum dado de senha ou `id` para o jogador, mesa com conexão perdida |
-| E2E | Um percurso para cada história da spec, só com mouse e só com teclado, e a cor da tela fora do mapa |
+| E2E | Um percurso para cada história da spec, só com mouse e só com teclado, e a cor da tela fora do mapa. Na T03, só com teclado: chegar ao mapa com Tab, deslocar até uma área sem token e aproximá-la |
 
 - **SC-002:** em 1024 × 640 e 1440 × 900, com o painel aberto e recolhido, o centro de cada botão deve responder ao clique no próprio botão.
 - **SC-003:** mede a parte da janela sem nada por cima do mapa. Com mestre e 4 jogadores, as peças do desenho cobrem cerca de 4%.
@@ -255,7 +258,7 @@ O Jira só muda depois da aprovação do dono. O [tasks.md](tasks.md) deste pull
 | Tarefa | Ajuste |
 | --- | --- |
 | T02, VTT-37 | Incluir: o cadastro devolve a cor ao mestre, e um backup antigo continua utilizável. Como altera documentos da spec 001, o merge precisa da aprovação do dono |
-| T03, VTT-38 | Incluir: respostas do servidor visíveis sobre o mapa, licenças registradas, axe nos testes e telas de entrada sem mudança. Acrescentar FR-016 e FR-017 |
+| T03, VTT-38 | Incluir: deslocar o mapa pelo teclado (com teste E2E), respostas do servidor visíveis sobre o mapa, licenças registradas, axe nos testes e telas de entrada sem mudança. Acrescentar FR-016 e FR-017 |
 | T04, VTT-39 | Passar a depender também da T02, de onde vêm os nomes e as cores do menu. Incluir o nome sob o token e o bloqueio sem conexão. Acrescentar FR-014 |
 | T05, VTT-40 | Incluir: alcance em quadrados e bloqueio sem conexão. Acrescentar FR-014 |
 | T06, VTT-41 | Incluir: mover a janela pelo teclado e nome longo com reticências. Acrescentar FR-011, FR-014, FR-015 e FR-016 |
