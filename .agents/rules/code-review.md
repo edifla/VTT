@@ -59,9 +59,12 @@ After each merge, wait for the `checks` run on `main`: two pull requests can pas
 
 Even when approved, wait for the owner's explicit approval, given in the conversation, when the pull request:
 
-- Changes a spec, a plan or the constitution in any way, including measurements and text fixes.
+- Changes the constitution or any file in `specs/` in any way, including measurements and text fixes. The only exception is described below.
+- Changes behavior that no approved spec or plan describes.
 - Loosens a rule, a lint limit, the coverage threshold, a CI check or the review and merge conditions.
 - Comes from someone else.
+
+By decision of the owner on 2027-01-01, a code pull request may also update `contracts.md` and `data-model.md` without waiting for the owner, when those changes only record what its code does and follow the approved spec and plan. The size of the pull request does not matter.
 
 Never bypass branch protection or a failed check.
 
