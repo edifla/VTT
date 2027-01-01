@@ -30,6 +30,6 @@ export function describeView(world: World, actor: Actor): SceneView {
 }
 
 export function describeScene({ scene }: World): SceneInfo {
-  const { id, name, columns, rows, backgroundUrl, walls } = scene.get();
-  return { id, name, columns, rows, backgroundUrl, walls };
+  const { id, name, columns, rows, metersPerSquare, backgroundUrl, walls } = scene.get();
+  return { id, name, columns, rows, metersPerSquare, backgroundUrl, walls };
 }

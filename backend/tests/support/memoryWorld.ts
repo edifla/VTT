@@ -18,7 +18,7 @@ function createMemoryDocument<T extends object>(initial: T): StoredDocument<T> {
 export function createMemoryWorld(participants: StoredParticipant[] = []): World {
   return {
     assetsPath: EXAMPLE_ASSETS,
-    participants: createMemoryDocument({ schemaVersion: 1, participants }),
+    participants: createMemoryDocument({ schemaVersion: 2, participants }),
     scene: createMemoryDocument(EXAMPLE_SCENE),
     sessions: createMemoryDocument(NO_SESSIONS),
   };

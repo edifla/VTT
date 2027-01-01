@@ -22,6 +22,7 @@ describe('parseServerMessage', () => {
     { name: 'a negative light', content: createView({ lights: [{ ...TORCH, brightRadius: -1 }] }) },
     { name: 'a wall without length', content: createScene({ walls: [{ ...WALL, to: WALL.from }] }) },
     { name: 'a map without columns', content: createScene({ columns: 0 }) },
+    { name: 'squares without size', content: createScene({ metersPerSquare: 0 }) },
     { name: 'a map above 200 rows', content: createScene({ rows: 201 }) },
     { name: 'an unknown reason', content: { type: 'command.rejected', commandId: 'c1', reason: 'HIDDEN' } },
   ])('rejects $name', ({ content }) => {

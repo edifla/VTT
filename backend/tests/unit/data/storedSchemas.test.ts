@@ -6,12 +6,13 @@ import { worldFileSchema } from '../../../src/data/schemas/worldFileSchema.js';
 import type { StoredParticipant } from '../../../src/types/StoredParticipant.js';
 import { ANA, GM } from '../../support/participants.js';
 
+const GM_V1 = { id: 'gm', name: 'Mestre', role: 'gm', passwordHash: 'hash' };
 const [TOKEN] = EXAMPLE_SCENE.tokens;
 const [LIGHT] = EXAMPLE_SCENE.lights;
 const [WALL] = EXAMPLE_SCENE.walls;
 
 function acceptsWorld(participants: StoredParticipant[]): boolean {
-  return worldFileSchema.safeParse({ schemaVersion: 1, participants }).success;
+  return worldFileSchema.safeParse({ schemaVersion: 2, participants }).success;
 }
 
 describe('world file', () => {
@@ -25,6 +26,18 @@ describe('world file', () => {
     { name: 'a name repeated in another case', participants: [GM, ANA, { ...ANA, id: 'a2', name: 'ANA' }], expected: false },
   ])('is $expected with $name', ({ participants, expected }) => {
     expect(acceptsWorld(participants)).toBe(expected);
+  });
+
+  it.each([
+    { name: 'two GMs', participants: [GM_V1, { ...GM_V1, id: 'gm-2', name: 'Outro' }] },
+    { name: 'a GM without a password', participants: [{ ...GM_V1, passwordHash: null }] },
+  ])('refuses $name in the first version too', ({ participants }) => {
+    expect(worldFileSchema.safeParse({ schemaVersion: 1, participants: [GM_V1] }).success).toBe(true);
+    expect(worldFileSchema.safeParse({ schemaVersion: 1, participants }).success).toBe(false);
+  });
+
+  it('refuses a participant without a color in the current version', () => {
+    expect(worldFileSchema.safeParse({ schemaVersion: 2, participants: [GM_V1] }).success).toBe(false);
   });
 
   it('compares accented names written in different ways', () => {
@@ -43,7 +56,8 @@ describe('scene file', () => {
     { name: 'a repeated token', changes: { tokens: [TOKEN, TOKEN] } },
     { name: 'a repeated wall', changes: { walls: [WALL, WALL] } },
     { name: 'a repeated light', changes: { lights: [LIGHT, LIGHT] } },
-    { name: 'another version', changes: { schemaVersion: 2 } },
+    { name: 'a square without size', changes: { metersPerSquare: 0 } },
+    { name: 'another version', changes: { schemaVersion: 3 } },
   ])('is refused with $name', ({ changes }) => {
     expect(sceneFileSchema.safeParse({ ...EXAMPLE_SCENE, ...changes }).success).toBe(false);
   });

@@ -13,6 +13,14 @@
 
 Todo arquivo tem `schemaVersion`, para permitir migrações.
 
+| Arquivo | Versão atual | O que mudou |
+| --- | --- | --- |
+| `world.json` | 2 | Cada participante tem `color` |
+| `scene.json` | 2 | A cena tem `metersPerSquare` |
+| `sessions.json` | 1 | |
+
+Um arquivo na versão 1, inclusive o de um backup, continua aceito. Ele é convertido na memória ao abrir: as cores são dadas na ordem do cadastro, e a cena recebe 1,5 metro por quadrado. O arquivo só muda no disco na próxima gravação dele. Uma versão anterior do VTT não abre um arquivo na versão 2.
+
 ## Coordenadas
 
 - **Tokens:** ocupam um quadrado, dado por `column` e `row`, a partir de 0 no canto superior esquerdo.
@@ -28,7 +36,10 @@ Todo arquivo tem `schemaVersion`, para permitir migrações.
 | `id` | texto | Único, gerado pelo servidor |
 | `name` | texto | 1 a 30 caracteres, sem espaços nas pontas; único, sem diferenciar maiúsculas |
 | `role` | `'gm'` ou `'player'` | Existe exatamente um `'gm'` |
+| `color` | nome da cor | `amber` para o mestre; `coral`, `blue`, `green`, `violet`, `pink`, `teal` ou `silver` para o jogador |
 | `passwordHash` | texto ou `null` | Obrigatório para o mestre; nunca sai do servidor |
+
+O servidor escolhe a cor no cadastro: a menos usada entre as de jogador e, no empate, a primeira da lista. Ela não muda quando alguém é renomeado ou removido.
 
 A conexão não é gravada: fica apenas em memória.
 
@@ -46,6 +57,7 @@ A conexão não é gravada: fica apenas em memória.
 | --- | --- | --- |
 | `id`, `name` | texto | |
 | `columns`, `rows` | inteiro | 1 a 200 |
+| `metersPerSquare` | número | Maior que 0 |
 | `backgroundUrl` | texto | Caminho dentro de `assets` |
 | `tokens` | lista de `Token` | |
 | `walls` | lista de `Wall` | |
@@ -87,4 +99,4 @@ A tocha da cena de exemplo tem `brightRadius` 4 e `dimRadius` 8. No limite exato
 
 ## Cena de exemplo
 
-Criada quando a pasta do mundo está vazia: 20×15 quadrados, uma parede vertical no centro com passagem nas duas pontas, uma tocha acesa e dois tokens, um de cada lado da parede. As imagens são próprias do projeto.
+Criada quando a pasta do mundo está vazia: 20×15 quadrados de 1,5 metro, uma parede vertical no centro com passagem nas duas pontas, uma tocha acesa e dois tokens, um de cada lado da parede. As imagens são próprias do projeto.

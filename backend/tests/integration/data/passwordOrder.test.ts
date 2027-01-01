@@ -15,7 +15,7 @@ function readSaved(file: string): string {
 it('has the end of the sessions on disk before it stores the new password', async () => {
   const world = await openTestWorld(inFolder());
   const { players, sessions } = createServices(world);
-  world.participants.set({ schemaVersion: 1, participants: [GM, ANA] });
+  world.participants.set({ schemaVersion: 2, participants: [GM, ANA] });
   sessions.start({ participantId: 'ana', previousToken: undefined });
   await saveWorld(world);
   const savedBefore = readSaved('sessions.json');

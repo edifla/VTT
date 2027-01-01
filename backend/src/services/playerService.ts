@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { CreatePlayerRequest, Player, UpdatePlayerRequest } from '@vtt/shared';
+import { chooseColor } from '../data/participantColor.js';
 import {
   addParticipant, findParticipant, isNameTaken, listParticipants, removeParticipant, replaceParticipant,
 } from '../data/participantData.js';
@@ -33,8 +34,10 @@ export class PlayerService {
     this.requireFreeName(name);
     const passwordHash = password === undefined ? null : await hashPassword(password);
     this.requireFreeName(name);
-    const player: StoredParticipant = { id: randomUUID(), name, role: 'player', passwordHash };
+    const color = chooseColor('player', listParticipants(this.world));
+    const player: StoredParticipant = { id: randomUUID(), name, role: 'player', color, passwordHash };
     addParticipant(this.world, player);
+    this.presence.tellEveryone();
     return this.describe(player);
   }
 
@@ -48,7 +51,7 @@ export class PlayerService {
     const changed = { ...current, name: name ?? current.name, ...(isPasswordChanged && { passwordHash }) };
     if (isPasswordChanged) this.sessions.endAll(id);
     replaceParticipant(this.world, changed);
-    if (changed.name !== current.name) this.presence.tellGm();
+    if (changed.name !== current.name) this.presence.tellEveryone();
     return this.describe(changed);
   }
 
@@ -56,6 +59,7 @@ export class PlayerService {
     this.requirePlayer(id);
     this.sessions.endAll(id);
     removeParticipant(this.world, id);
+    this.presence.tellEveryone();
     this.views.refresh();
   }
 
@@ -75,7 +79,7 @@ export class PlayerService {
     if (isNameTaken(this.world, name, ownerId)) throw new RequestError({ code: 'NAME_TAKEN' });
   }
 
-  private describe({ id, name, passwordHash }: StoredParticipant): Player {
-    return { id, name, hasPassword: passwordHash !== null, isConnected: this.presence.isConnected(id) };
+  private describe({ id, name, color, passwordHash }: StoredParticipant): Player {
+    return { id, name, color, hasPassword: passwordHash !== null, isConnected: this.presence.isConnected(id) };
   }
 }

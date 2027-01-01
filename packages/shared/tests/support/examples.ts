@@ -1,8 +1,10 @@
 import type {
   ClientMessage,
+  GmPresence,
   GmServerMessage,
   GmToken,
   Light,
+  PlayerPresence,
   PlayerServerMessage,
   PlayerToken,
   SceneInfo,
@@ -31,11 +33,16 @@ export const PLAYER_TOKEN: PlayerToken = {
 
 export const GM_TOKEN: GmToken = { ...PLAYER_TOKEN, isMine: false, ownerId: 'player-1' };
 
+export const PLAYER_PRESENCE: PlayerPresence = { name: 'Ana', color: 'coral', isConnected: true, isMe: true };
+
+export const GM_PRESENCE: GmPresence = { ...PLAYER_PRESENCE, isMe: false, id: 'player-1' };
+
 export const SCENE: SceneInfo = {
   id: 'scene-1',
   name: 'Sala da tocha',
   columns: 20,
   rows: 15,
+  metersPerSquare: 1.5,
   backgroundUrl: '/images/map.webp',
   walls: [WALL],
 };
@@ -55,11 +62,12 @@ export const COMMON_MESSAGES: Extract<PlayerServerMessage, GmServerMessage>[] = 
 
 export const PLAYER_MESSAGES: PlayerServerMessage[] = [
   { type: 'view.updated', revision: 0, tokens: [PLAYER_TOKEN], lights: [TORCH] },
+  { type: 'presence.updated', participants: [PLAYER_PRESENCE] },
 ];
 
 export const GM_MESSAGES: GmServerMessage[] = [
   { type: 'view.updated', revision: 1, tokens: [GM_TOKEN], lights: [TORCH] },
-  { type: 'presence.updated', participants: [{ id: 'player-1', name: 'Ana', isConnected: true }] },
+  { type: 'presence.updated', participants: [GM_PRESENCE] },
 ];
 
 export const SERVER_MESSAGES: ServerMessage[] = [

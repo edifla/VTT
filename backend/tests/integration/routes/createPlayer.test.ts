@@ -8,15 +8,15 @@ import { login } from '../../support/testApp.js';
 describe('creating and listing players', () => {
   it('lists only the players, with the connection and without the hashes', async () => {
     const { request, services } = await createPlayersApp(
-      createMemoryWorld([GM, ANA, { ...ANA, id: 'bia', name: 'Bia', passwordHash: 'hash' }]),
+      createMemoryWorld([GM, ANA, { ...ANA, id: 'bia', name: 'Bia', color: 'blue', passwordHash: 'hash' }]),
     );
     services.presence.connect(createConnection('bia'));
 
     const response = await request('GET');
 
     expect(response.json()).toEqual([
-      { id: 'ana', name: 'Ana', hasPassword: false, isConnected: false },
-      { id: 'bia', name: 'Bia', hasPassword: true, isConnected: true },
+      { id: 'ana', name: 'Ana', color: 'coral', hasPassword: false, isConnected: false },
+      { id: 'bia', name: 'Bia', color: 'blue', hasPassword: true, isConnected: true },
     ]);
   });
 
@@ -27,7 +27,7 @@ describe('creating and listing players', () => {
 
     const player = response.json<{ id: string }>();
     expect([response.statusCode, player]).toEqual([
-      201, { id: expect.any(String) as string, name: 'Bia', hasPassword: true, isConnected: false },
+      201, { id: expect.any(String) as string, name: 'Bia', color: 'coral', hasPassword: true, isConnected: false },
     ]);
     expect((await login(app, { participantId: player.id })).statusCode).toBe(401);
     expect((await login(app, { participantId: player.id, password: 'tocha' })).json()).toMatchObject({ role: 'player' });

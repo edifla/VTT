@@ -5,6 +5,7 @@ export const SCENE: SceneInfo = {
   name: 'Sala da tocha',
   columns: 20,
   rows: 15,
+  metersPerSquare: 1.5,
   backgroundUrl: '/world-assets/map.svg',
   walls: [{ id: 'wall', from: { x: 10, y: 3 }, to: { x: 10, y: 12 } }],
 };

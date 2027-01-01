@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableConnection } from '../../../src/services/tableConnection';
 import { FakeSocket } from '../../support/FakeSocket';
 import { createListeners } from '../../support/listeners';
+import { ANA_PRESENCE } from '../../support/participants';
 
-const PRESENCE = [{ id: 'ana', name: 'Ana', isConnected: true }];
+const PRESENCE = [ANA_PRESENCE];
 
 describe('TableConnection', () => {
   const listeners = createListeners();

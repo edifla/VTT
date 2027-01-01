@@ -17,7 +17,7 @@ describe('saveWorld', () => {
 
   async function openWorldWithChanges(): Promise<World> {
     const world = await openTestWorld(inFolder());
-    world.participants.set({ schemaVersion: 1, participants: [GM] });
+    world.participants.set({ schemaVersion: 2, participants: [GM] });
     world.scene.set({ ...EXAMPLE_SCENE, name: 'x'.repeat(100) });
     world.sessions.set({ schemaVersion: 1, sessions: [] });
     return world;

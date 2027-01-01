@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppView } from '../../src/view/AppView';
 import { FakeSocket } from '../support/FakeSocket';
-import { ANA_PLAYER, BIA_PLAYER, GM } from '../support/participants';
+import { ANA_PLAYER, ANA_PRESENCE, BIA_PLAYER, BIA_PRESENCE, GM } from '../support/participants';
 import { refuse, stubServer } from '../support/server';
 import type { Answers } from '../support/server';
 
@@ -36,7 +36,7 @@ describe('presence at the table', () => {
   it('shows the GM who is at the table', () => {
     FakeSocket.last.receive({
       type: 'presence.updated',
-      participants: [{ id: 'ana', name: 'Ana', isConnected: true }, { id: 'bia', name: 'Bia', isConnected: false }],
+      participants: [ANA_PRESENCE, BIA_PRESENCE],
     });
 
     expect(readPlayer('Ana')).toContain('Na mesa');
@@ -44,10 +44,12 @@ describe('presence at the table', () => {
   });
 
   it('shows nothing about presence while it does not know', () => {
-    FakeSocket.last.receive({ type: 'presence.updated', participants: [{ id: 'ana', name: 'Ana', isConnected: true }] });
+    FakeSocket.last.receive({ type: 'presence.updated', participants: [ANA_PRESENCE] });
 
+    const before = readPlayer('Ana');
     FakeSocket.last.end(1006);
 
+    expect(before).toContain('Na mesa');
     expect(readPlayer('Ana')).not.toMatch(/mesa/);
   });
 

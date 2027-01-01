@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { BlockList } from 'node:net';
+import { chooseColor } from '../data/participantColor.js';
 import { addParticipant, listParticipants } from '../data/participantData.js';
 import type { SetupAttempt } from '../types/SetupAttempt.js';
 import type { World } from '../types/World.js';
@@ -42,7 +43,8 @@ export class SetupService {
     const passwordHash = await hashPassword(attempt.password);
     if (!this.isNeeded()) throw new RequestError({ code: 'SETUP_NOT_ALLOWED' });
     const id = randomUUID();
-    addParticipant(this.world, { id, name: GM_NAME, role: 'gm', passwordHash });
+    const color = chooseColor('gm', listParticipants(this.world));
+    addParticipant(this.world, { id, name: GM_NAME, role: 'gm', color, passwordHash });
     return this.sessions.start({ participantId: id, previousToken: attempt.currentToken });
   }
 

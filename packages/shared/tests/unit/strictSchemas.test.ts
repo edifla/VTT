@@ -3,9 +3,9 @@ import { z } from 'zod';
 import * as shared from '../../src/index.js';
 
 const ID = 'player-1';
-const PLAYER = { id: ID, name: 'Ana', hasPassword: true, isConnected: false };
+const PLAYER = { id: ID, name: 'Ana', color: 'coral', hasPassword: true, isConnected: false };
 const ENTRY_PARTICIPANT = { id: ID, name: 'Ana', role: 'player', requiresPassword: true, isInUse: false };
-const PRESENCE = { id: ID, name: 'Ana', isConnected: true };
+const PRESENCE = { name: 'Ana', color: 'coral', isConnected: true, isMe: false };
 const SESSION = { id: ID, name: 'Ana', role: 'player' };
 
 const EXPORTED_SCHEMAS = Object.entries(shared).flatMap(([name, value]) =>
@@ -41,7 +41,8 @@ describe('strict schemas', () => {
 
   it.each([
     { name: 'player', schema: shared.playerSchema, item: PLAYER },
-    { name: 'presence', schema: shared.presenceSchema, item: PRESENCE },
+    { name: 'presence for players', schema: shared.playerPresenceSchema, item: PRESENCE },
+    { name: 'presence for the GM', schema: shared.gmPresenceSchema, item: { ...PRESENCE, id: ID } },
     { name: 'session', schema: shared.currentParticipantSchema, item: SESSION },
   ])('refuses to send a password hash in the $name data', ({ schema, item }) => {
     expect(schema.safeParse(item).success).toBe(true);

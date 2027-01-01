@@ -28,7 +28,7 @@ describe('recovery by the printed instruction', () => {
   beforeEach(async () => {
     const world = await openTestWorld(inFolder());
     [backup = ''] = await readdir(inFolder('default', 'backups'));
-    world.participants.set({ schemaVersion: 1, participants: [GM] });
+    world.participants.set({ schemaVersion: 2, participants: [GM] });
     world.scene.set({ ...EXAMPLE_SCENE, name: 'Minha campanha' });
     world.sessions.set({ schemaVersion: 1, sessions: [SESSION] });
     await saveWorld(world);
