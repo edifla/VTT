@@ -24,7 +24,7 @@ Dadas em 2027-01-02. O que está marcado como **a confirmar** é a leitura que a
 | E5 | Mapas de região | A cena tem a opção de desligar a visão dos tokens, como no Foundry, e o mapa todo aparece |
 | E6 | Troca entre cenas | O mestre prepara uma cena enquanto os jogadores estão em outra |
 | E7 | Tokens dos jogadores na troca | Vão junto |
-| E8 | Claridade | Escura se a cena receber luzes, clara se não receber. **A confirmar:** se o arquivo disser se a cena é clara, vale o arquivo |
+| E8 | Claridade | Escura se a cena receber luzes, clara se não receber. **A confirmar:** se ela receber luzes e o arquivo disser se é clara ou escura, vale o arquivo |
 | E9 | Luzes | O mais fiel possível ao arquivo |
 
 ### O que o jogador recebe (E1)
@@ -130,7 +130,7 @@ O mestre envia os arquivos do mapa, confere um resumo e cria a cena com tudo no 
 6. **Dado** o resumo, **quando** o mestre confirma, **então** a cena entra na lista, e a tela dos jogadores não muda.
 7. **Dado** o resumo, **quando** o mestre cancela, **então** nada fica guardado.
 8. **Dado** paredes fora das linhas do grid, **quando** o mapa é importado, **então** elas ficam na posição do arquivo, sobre o desenho.
-9. **Dado** um mapa com a luz já pintada na imagem, **quando** o mestre desmarca "Trazer as luzes" no resumo, **então** a cena é criada sem elas, e a claridade sugerida passa a ser clara.
+9. **Dado** um mapa com a luz já pintada na imagem, **quando** o mestre desmarca "Trazer as luzes" no resumo, **então** a cena é criada sem elas, e a claridade sugerida passa a ser clara, mesmo que o JSON diga que a cena é escura.
 10. **Dado** um arquivo danificado, de outro tipo ou acima dos limites, **quando** ele é enviado, **então** o mestre lê o que está errado e como resolver, e nada é criado.
 
 ---
@@ -330,7 +330,7 @@ O mestre corrige uma cena já criada e apaga as que não usa.
 
 **Luz e visão**
 
-- **FR-022**: Cada cena DEVE ser clara ou escura. A claridade inicial vem do arquivo, quando ele a informa. Sem isso, é escura se a cena receber luzes e clara se não receber. O mestre DEVE poder mudá-la.
+- **FR-022**: Cada cena DEVE ser clara ou escura. A claridade inicial é clara se a cena não receber luzes, porque o arquivo não as tem ou porque o mestre as deixou de fora, mesmo que o arquivo diga que ela é escura. Se receber luzes, vale o arquivo, quando ele informa a claridade. Sem isso, é escura. No JSON, a iluminação global ligada indica cena clara, e a desligada, cena escura, qualquer que seja o valor da escuridão (**a confirmar**). O mestre DEVE poder mudá-la.
 - **FR-023**: Na cena clara, o jogador vê tudo o que está na linha de visão dos tokens dele. Na escura, só o que também está iluminado, como na spec 001.
 - **FR-024**: As luzes DEVEM entrar acesas, com nome, posição, alcance de luz normal, alcance total, cor e intensidade do arquivo. Uma cor com intensidade 0 não aparece. As luzes DEVEM poder ser apagadas pela ferramenta Luzes da spec 002.
 - **FR-025**: Cada cena DEVE ter a opção "Visão dos tokens", ligada no início. Desligada, todos veem o mapa inteiro e todos os tokens, sem escuridão.
