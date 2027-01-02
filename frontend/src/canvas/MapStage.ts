@@ -41,7 +41,7 @@ export class MapStage implements MapDrawing {
 
   resize({ width, height }: ScreenSize): void {
     this.app.renderer.resize(width, height);
-    this.darkness.resize({ width, height });
+    this.darkness.resize(this.app.screen);
     this.requestDraw();
   }
 

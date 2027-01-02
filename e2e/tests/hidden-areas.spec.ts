@@ -59,6 +59,19 @@ test('shows nothing of the map to a player without a token, at any zoom', async 
   expect(brightness.flat()).toEqual([0, 0, 0, 0, 0, 0]);
 });
 
+test('shows nothing of the map on the bottom edge when the screen scale gives a fraction of a pixel', async ({ page: gm, table, browser }) => {
+  await setUpTable(gm, table.setupAddress);
+  await registerAna(gm);
+  const ana = await enterAsAna(browser, table.address, { viewport: { width: 1280, height: 701 }, deviceScaleFactor: 1.5 });
+  await ana.getByRole('button', { name: 'Recolher o painel' }).click();
+  await ana.getByRole('button', { name: 'Aproximar' }).click();
+  await ana.getByRole('button', { name: 'Aproximar' }).click();
+
+  const brightness = await readBrightest(ana, [{ x: 150, y: 1032, width: 1600, height: 20 }]);
+
+  expect(brightness).toEqual([0]);
+});
+
 test('draws no light or shadow outside the map for the GM', async ({ page: gm, table }) => {
   await setUpTable(gm, table.setupAddress);
   const places = [{ column: 10, row: -0.7 }, { column: 1, row: -0.7 }, { column: 10, row: 14.7 }];

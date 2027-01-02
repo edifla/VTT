@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 
 export const GM_PASSWORD = 'tocha acesa';
 
@@ -34,8 +34,8 @@ export async function enterTable(page: Page, address: string, name: string): Pro
   await expect(page.getByRole('img', { name: /^Mapa/ })).toHaveAttribute('aria-busy', 'false');
 }
 
-export async function enterAsAna(browser: Browser, address: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+export async function enterAsAna(browser: Browser, address: string, options?: BrowserContextOptions): Promise<Page> {
+  const page = await (await browser.newContext(options)).newPage();
   await enterTable(page, address, 'Ana');
   return page;
 }
