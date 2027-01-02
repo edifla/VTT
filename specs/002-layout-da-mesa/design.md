@@ -10,7 +10,7 @@ O [desenho interativo](https://claude.ai/artifact/XpEJmKtrJqudtAHbB2rp5r) é par
 | --- | --- |
 | Mapa, ferramentas, abas, lista "Na mesa", menu do token, janela de jogadores, Luzes e Ajustes | Entram na [spec 002](spec.md) |
 | Chat e dados, combate, lista de personagens, cenas, Medir e Paredes | Só o desenho. Cada um terá a própria spec |
-| Ficha | **Desenho não aprovado.** Será redesenhada na VTT-43 |
+| Ficha | Substituída pelo [desenho 004](../004-ficha-do-personagem/design.md), aprovado em 2027-01-02 |
 
 ## Telas
 
@@ -42,7 +42,7 @@ O [desenho interativo](https://claude.ai/artifact/XpEJmKtrJqudtAHbB2rp5r) é par
 
 ### Lista de personagens e ficha
 
-A lista vale como referência. A ficha não está aprovada.
+A lista vale como referência. A ficha desta imagem não vale mais: veja o [desenho 004](../004-ficha-do-personagem/design.md).
 
 ![Lista de personagens em pastas e janela da ficha](images/mestre-ficha.png)
 
