@@ -2,7 +2,7 @@
 
 **Branch**: definido por issue no Jira
 **Criada em**: 2027-01-01
-**Status**: Em revisão. O dono respondeu às escolhas em 2027-01-02, e falta a aprovação final
+**Status**: Aprovada
 **Entrada**: "Os mapas devem funcionar como no Foundry, com o envio da imagem e do JSON."
 
 ## Objetivo
@@ -13,18 +13,18 @@ Os mapas do mestre têm segredos. Por isso a spec também define o que o navegad
 
 ## Decisões do dono
 
-Dadas em 2027-01-02. O que está marcado como **a confirmar** é a leitura que a spec fez da resposta, e vale só depois da aprovação.
+Dadas em 2027-01-02.
 
 | Nº | Assunto | Decisão |
 | --- | --- | --- |
 | E1 | O que o jogador recebe | Só o que ele vê. Paredes bloqueiam movimento e visão, e o escuro bloqueia a visão |
-| E2 | Formatos | A imagem com o JSON, como no mapa enviado pelo dono. **A confirmar:** também o Universal VTT, para o Dungeondraft, e só a imagem |
+| E2 | Formatos | A imagem com o JSON, como no mapa enviado pelo dono. Também o Universal VTT, para o Dungeondraft, e só a imagem |
 | E3 | Portas e janelas | Funcionam já nesta versão, como no Foundry |
-| E4 | Limites da imagem | O mapa enviado, de 7500 × 7200 pixels, tem de ser aceito. **A confirmar:** PNG, JPEG e WebP, até 100 MB e 8192 pixels de lado |
+| E4 | Limites da imagem | O mapa enviado, de 7500 × 7200 pixels, tem de ser aceito. PNG, JPEG e WebP, até 100 MB e 8192 pixels de lado |
 | E5 | Mapas de região | A cena tem a opção de desligar a visão dos tokens, como no Foundry, e o mapa todo aparece |
 | E6 | Troca entre cenas | O mestre prepara uma cena enquanto os jogadores estão em outra |
 | E7 | Tokens dos jogadores na troca | Vão junto |
-| E8 | Claridade | Escura se a cena receber luzes, clara se não receber. **A confirmar:** se ela receber luzes e o arquivo disser se é clara ou escura, vale o arquivo |
+| E8 | Claridade | Escura se a cena receber luzes, clara se não receber. Se ela receber luzes e o arquivo disser se é clara ou escura, vale o arquivo |
 | E9 | Luzes | O mais fiel possível ao arquivo |
 
 ### O que o jogador recebe (E1)
@@ -56,7 +56,7 @@ Alguém com conhecimento técnico consegue ver tudo o que o navegador recebe, me
 
 ### Imagem com JSON
 
-É o formato do mapa enviado pelo dono. Os campos são os de uma cena do Foundry, na forma usada por programas que exportam para ele. O Dungeon Alchemist é a origem provável, **a confirmar**.
+É o formato do mapa enviado pelo dono. Os campos são os de uma cena do Foundry, na forma usada por programas que exportam para ele. O Dungeon Alchemist é a origem provável, mas o arquivo não diz.
 
 | No arquivo do dono | Valor | O que a cena recebe |
 | --- | --- | --- |
@@ -100,6 +100,7 @@ Alguém com conhecimento técnico consegue ver tudo o que o navegador recebe, me
 
 **O que falta confirmar com arquivos reais**
 
+- Um JSON de cena escura: a leitura de que a iluminação global desligada indica cena escura, pois o mapa do dono é claro.
 - Um `.dd2vtt` do Dungeondraft: o alcance das luzes e como portas e janelas vêm marcadas.
 - Uma imagem do Wonderdraft: formato e tamanho.
 - O tamanho em MB da imagem original do dono. O envio pela conversa a reduziu.
@@ -330,7 +331,7 @@ O mestre corrige uma cena já criada e apaga as que não usa.
 
 **Luz e visão**
 
-- **FR-022**: Cada cena DEVE ser clara ou escura. A claridade inicial é clara se a cena não receber luzes, porque o arquivo não as tem ou porque o mestre as deixou de fora, mesmo que o arquivo diga que ela é escura. Se receber luzes, vale o arquivo, quando ele informa a claridade. Sem isso, é escura. No JSON, a iluminação global ligada indica cena clara, e a desligada, cena escura, qualquer que seja o valor da escuridão (**a confirmar**). O mestre DEVE poder mudá-la.
+- **FR-022**: Cada cena DEVE ser clara ou escura. A claridade inicial é clara se a cena não receber luzes, porque o arquivo não as tem ou porque o mestre as deixou de fora, mesmo que o arquivo diga que ela é escura. Se receber luzes, vale o arquivo, quando ele informa a claridade. Sem isso, é escura. No JSON, a iluminação global ligada indica cena clara, e a desligada, cena escura, qualquer que seja o valor da escuridão. O mestre DEVE poder mudá-la.
 - **FR-023**: Na cena clara, o jogador vê tudo o que está na linha de visão dos tokens dele. Na escura, só o que também está iluminado, como na spec 001.
 - **FR-024**: As luzes DEVEM entrar acesas, com nome, posição, alcance de luz normal, alcance total, cor e intensidade do arquivo. Uma cor com intensidade 0 não aparece. As luzes DEVEM poder ser apagadas pela ferramenta Luzes da spec 002.
 - **FR-025**: Cada cena DEVE ter a opção "Visão dos tokens", ligada no início. Desligada, todos veem o mapa inteiro e todos os tokens, sem escuridão.
@@ -420,6 +421,10 @@ O mestre corrige uma cena já criada e apaga as que não usa.
 - **Os tokens dos jogadores vão junto na troca?** Sim.
 - **A cena começa clara ou escura?** Conforme a sugestão: escura se receber luzes, clara se não receber.
 - **Como tratar as luzes?** Do modo mais fiel possível ao arquivo.
+- **Aceitar também o Universal VTT e a imagem sozinha?** Sim.
+- **Quais os limites da imagem?** PNG, JPEG ou WebP, até 100 MB e 8192 pixels de lado.
+- **Se o arquivo trouxer luzes e disser se a cena é clara ou escura, vale o arquivo?** Sim, e o mestre pode mudar.
+- **O mestre pode apagar paredes no VTT?** Não nesta spec. Fica para a da ferramenta Paredes.
 
 [dd-api]: https://megasploot.github.io/DungeondraftModdingAPI/reference/Exporter
 [dd-quality]: https://dungeondraft-encyclopaedia.gitbook.io/guide/final-steps/exporting-your-map/quality-settings
