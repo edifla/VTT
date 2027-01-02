@@ -15,6 +15,8 @@ describe('listenToMap', () => {
     vi.stubGlobal('ResizeObserver', class { observe = observer.observe; disconnect = observer.disconnect; });
     host = document.createElement('div');
     host.setPointerCapture = vi.fn();
+    vi.spyOn(host, 'clientWidth', 'get').mockReturnValue(800);
+    vi.spyOn(host, 'clientHeight', 'get').mockReturnValue(600);
     vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 50, 800, 600));
     stop = listenToMap(host, calls as unknown as MapController);
   });
@@ -32,6 +34,10 @@ describe('listenToMap', () => {
     expect(calls.press).toHaveBeenCalledExactlyOnceWith({ x: 30, y: 20 });
     expect(calls.drag).toHaveBeenCalledExactlyOnceWith({ x: 40, y: 20 });
     expect(calls.release).toHaveBeenCalledOnce();
+  });
+
+  it('measures the map as soon as it opens, before the browser reports the size', () => {
+    expect(calls.resize).toHaveBeenCalledExactlyOnceWith({ width: 800, height: 600 });
   });
 
   it('ignores the other mouse buttons', () => {

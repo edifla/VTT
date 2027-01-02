@@ -35,9 +35,11 @@ export function listenToMap(host: HTMLElement, controller: MapController): () =>
     event.preventDefault();
     controller.zoom(getPoint(event), Math.exp(-event.deltaY * ZOOM_SPEED));
   }, { signal, passive: false });
-  const observer = new ResizeObserver(() => {
+  function measure(): void {
     controller.resize({ width: host.clientWidth, height: host.clientHeight });
-  });
+  }
+  measure();
+  const observer = new ResizeObserver(measure);
   observer.observe(host);
   return () => { listeners.abort(); observer.disconnect(); };
 }
