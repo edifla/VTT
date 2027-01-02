@@ -23,7 +23,6 @@ describe('first setup', () => {
     window.location.hash = '#setup=abc';
     const answers: Record<string, () => Response> = {
       'GET /api/entry': NEEDS_SETUP,
-      'GET /api/players': () => Response.json([]),
       'POST /api/setup': () => {
         answers['GET /api/session'] = () => Response.json({ id: 'gm', name: 'Mestre', role: 'gm' });
         return new Response(null, { status: 204 });
@@ -34,7 +33,7 @@ describe('first setup', () => {
 
     await fillPasswords('tocha acesa', 'tocha acesa');
 
-    expect(await screen.findByRole('heading', { name: 'Jogadores' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Gerenciar jogadores' })).toBeDefined();
     expect(readBodies(send, 'POST')).toEqual([{ code: 'abc', password: 'tocha acesa' }]);
     expect(window.location.hash).toBe('');
   });

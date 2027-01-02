@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openTable } from './support/participants.js';
+import { openPlayers, openTable } from './support/participants.js';
 import { test } from './support/table.js';
 
 const LOST = /^Conexão perdida/;
@@ -20,7 +20,11 @@ test('finds no accessibility problems on the table of the GM and of the player',
   await expect(gm.getByRole('switch', { name: 'Tocha' })).toBeVisible();
 
   expect(await findProblems(gm)).toEqual([]);
-  await gm.getByRole('button', { name: 'Ajustes' }).click();
+  await openPlayers(gm);
+  expect(await findProblems(gm)).toEqual([]);
+  await gm.getByRole('button', { name: 'Editar Ana' }).click();
+  expect(await findProblems(gm)).toEqual([]);
+  await gm.keyboard.press('Escape');
 
   for (const page of [gm, ana]) {
     await expect(page.getByRole('button', { name: 'Ajustes', expanded: true })).toBeVisible();

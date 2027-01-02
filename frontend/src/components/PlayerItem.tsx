@@ -8,7 +8,7 @@ import { PlayerForm } from './PlayerForm';
 import { PlayerRemoval } from './PlayerRemoval';
 import { PlayerSummary } from './PlayerSummary';
 
-export function PlayerItem({ player, isConnected, actions, onSaved, onRemoved }: PlayerItemProps) {
+export function PlayerItem({ player, isConnected, isLocked, actions, onSaved, onRemoved }: PlayerItemProps) {
   const [mode, setMode] = useState<PlayerItemMode>('summary');
   const itemRef = useFocusOnChange<HTMLLIElement>(mode);
   function showSummary(): void {
@@ -24,10 +24,10 @@ export function PlayerItem({ player, isConnected, actions, onSaved, onRemoved }:
     onRemoved(player.name);
   }
   return (
-    <li ref={itemRef} tabIndex={-1} className="border-t border-line py-4">
+    <li ref={itemRef} tabIndex={-1} className="py-1">
       {mode === 'summary' && <PlayerSummary player={player} isConnected={isConnected} onEdit={() => { setMode('edit'); }} onRemove={() => { setMode('removal'); }} />}
-      {mode === 'edit' && <PlayerForm player={player} onSubmit={save} onCancel={showSummary} />}
-      {mode === 'removal' && <PlayerRemoval player={player} onConfirm={remove} onCancel={showSummary} />}
+      {mode === 'edit' && <PlayerForm player={player} isLocked={isLocked} onSubmit={save} onCancel={showSummary} />}
+      {mode === 'removal' && <PlayerRemoval player={player} isLocked={isLocked} onConfirm={remove} onCancel={showSummary} />}
     </li>
   );
 }

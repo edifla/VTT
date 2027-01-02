@@ -42,7 +42,7 @@ test('keeps the token of an absent player, and the GM can move it', async ({ pag
   await giveWarriorToAna(gm);
   const ana = await enterAsAna(browser, table.address);
   await leaveTable(ana);
-  await expect(gm.getByText('Fora da mesa')).toBeVisible();
+  await expect(gm.getByRole('region', { name: 'Na mesa' })).toContainText('Anafora');
 
   await dragToken(gm, { column: 7, row: 4 }, { column: 3, row: 2 });
   await expect(gm.getByText('Guerreira: coluna 4, linha 3.')).toBeVisible();

@@ -2,8 +2,10 @@ import type { Page } from '@playwright/test';
 
 export type Area = { x: number; y: number; width: number; height: number };
 
+const WITHOUT_ROSTER = '[aria-labelledby=roster-title] { visibility: hidden }';
+
 export async function readBrightest(page: Page, areas: Area[]): Promise<number[]> {
-  const image = (await page.screenshot()).toString('base64');
+  const image = (await page.screenshot({ style: WITHOUT_ROSTER })).toString('base64');
   return page.evaluate(
     async (input) => {
       const response = await fetch(`data:image/png;base64,${input.image}`);

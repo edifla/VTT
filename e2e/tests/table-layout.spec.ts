@@ -33,12 +33,12 @@ SCREENS.forEach((screen) => {
 
 test('remembers the collapsed panel after a reload, and opens it from a tab', async ({ page, table }) => {
   await setUpTable(page, table.setupAddress);
-  await page.getByRole('button', { name: 'Mesa' }).click();
+  await page.getByRole('button', { name: 'Ajustes' }).click();
 
   await page.reload();
 
-  await expect(page.getByRole('button', { name: 'Mesa', expanded: false })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Ajustes', expanded: false })).toBeVisible();
+  await expect(page.getByText('Você conduz esta mesa.')).toBeHidden();
   await page.getByRole('button', { name: 'Ajustes' }).click();
   await expect(page.getByText('Você conduz esta mesa.')).toBeVisible();
 });

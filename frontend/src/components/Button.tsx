@@ -9,9 +9,10 @@ const TONE_CLASSES = {
 const SHAPE = 'min-h-11 cursor-pointer rounded-sm px-4 py-2 text-lg';
 const INACTIVE = 'disabled:cursor-default disabled:opacity-60 aria-disabled:cursor-default aria-disabled:opacity-60';
 
-export function Button({ children, isSubmit = false, tone = 'main', label, isDisabled, isBusy, onClick }: ButtonProps) {
+export function Button({ id, children, isSubmit = false, tone = 'main', label, isDisabled, isBusy, onClick }: ButtonProps) {
   return (
     <button
+      id={id}
       type={isSubmit ? 'submit' : 'button'}
       aria-label={label}
       disabled={isDisabled}

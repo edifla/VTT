@@ -21,7 +21,7 @@ describe('session in the browser', () => {
     render(<AppView />);
 
     expect(await screen.findByText(/Abrindo o mapa/)).toBeDefined();
-    expect(screen.queryByRole('heading', { name: 'Jogadores' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Gerenciar jogadores' })).toBeNull();
   });
 
   it.each([{ answer: () => new Response(null, { status: 204 }) }, { answer: () => refuse(401, 'NOT_AUTHENTICATED') }])(
@@ -58,6 +58,7 @@ describe('session in the browser', () => {
     });
 
     render(<AppView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerenciar jogadores' }));
 
     expect(await screen.findByText('Sua sessão terminou. Entre de novo.')).toBeDefined();
     expect(screen.getByRole('radio', { name: 'Mestre' })).toBeDefined();

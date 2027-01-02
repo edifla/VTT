@@ -54,8 +54,8 @@ npm start
 
 ### Cadastrar e receber os jogadores
 
-1. Na aba **Mesa**, à direita, procure **Novo jogador** e informe o nome e, se quiser, uma senha. Sem senha, qualquer pessoa com o endereço pode entrar com aquele nome.
-2. Em **Tokens**, escolha quem controla cada token.
+1. Na lista **Na mesa**, no canto inferior esquerdo, clique em **Gerenciar jogadores**. Em **Novo jogador**, informe o nome e, se quiser, uma senha. Sem senha, qualquer pessoa com o endereço pode entrar com aquele nome.
+2. No mapa, clique no token com o botão direito e escolha quem o controla.
 3. Descubra o endereço do seu computador na rede: `ipconfig` no Windows, `ip addr` no Linux ou `ipconfig getifaddr en0` no macOS.
 4. Envie aos jogadores o endereço com a porta, por exemplo `http://192.168.0.10:3000`. Cada um abre no navegador, escolhe o próprio nome e entra. Se a página não abrir, permita o Node.js no firewall deste computador.
 
@@ -63,10 +63,11 @@ Sem HTTPS, as senhas trafegam sem criptografia. Para jogar fora da rede local, u
 
 ### Na mesa
 
-- **Mover:** arraste o token, ou selecione-o na lista e use as setas do teclado. A parede bloqueia os jogadores, mas não o mestre.
+- **Mover:** arraste o token, ou clique nele e use as setas do teclado. A parede bloqueia os jogadores, mas não o mestre.
 - **Ver:** o jogador enxerga só o que está iluminado e à vista do token dele. O mestre vê tudo e acende ou apaga a tocha pela ferramenta **Luzes**, à esquerda.
 - **Aproximar e deslocar o mapa:** use a roda do mouse, ou os botões no canto, e arraste uma área sem token. Pelo teclado, leve o foco ao mapa com Tab e use as setas.
 - **Abrir espaço para o mapa:** clique na aba aberta para recolher o painel. O navegador lembra a escolha.
+- **Saber quem está na mesa:** veja a lista **Na mesa**, no canto inferior esquerdo. Quem não está conectado aparece com "fora".
 - **Sair:** abra a aba **Ajustes**.
 - **Queda de conexão:** um aviso aparece, e a mesa volta sozinha, com o mesmo nome e token.
 

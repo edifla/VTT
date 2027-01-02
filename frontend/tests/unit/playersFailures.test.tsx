@@ -64,4 +64,19 @@ describe('failures of the players panel', () => {
 
     expect(createPlayer).toHaveBeenCalledOnce();
   });
+
+  it('blocks the registration while the connection is lost, and keeps what was typed', async () => {
+    vi.mocked(fetchPlayers).mockResolvedValue([ANA_PLAYER]);
+    render(<PlayersHarness isLocked onSessionOver={onSessionOver} />);
+
+    await userEvent.type(screen.getByLabelText('Nome'), 'Bia{Enter}');
+    await userEvent.click(screen.getByRole('button', { name: 'Cadastrar jogador' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Remover Ana' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover jogador' }));
+
+    expect(createPlayer).not.toHaveBeenCalled();
+    expect(deletePlayer).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Remover jogador' }).ariaDisabled).toBe('true');
+    expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Bia');
+  });
 });

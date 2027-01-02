@@ -81,13 +81,6 @@ describe('lights tool', () => {
     expect(screen.getByText('Esta cena não tem luzes.')).toBeDefined();
   });
 
-  it('leaves no light in the provisional panel', () => {
-    const panel = within(screen.getByRole('region', { name: 'Mesa' }));
-
-    expect(panel.getByRole('heading', { name: 'Jogadores' })).toBeDefined();
-    expect(panel.queryByText(/Luzes|Tocha/)).toBeNull();
-  });
-
   it('does not exist for a player', async () => {
     cleanup();
 

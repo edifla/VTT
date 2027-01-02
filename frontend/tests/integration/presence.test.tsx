@@ -25,6 +25,8 @@ describe('presence at the table', () => {
     };
     stubServer(answers);
     render(<AppView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerenciar jogadores' }));
+    FakeSocket.last.receive({ type: 'presence.updated', participants: [ANA_PRESENCE, BIA_PRESENCE] });
     await screen.findByRole('heading', { name: 'Ana' });
   });
 
@@ -34,18 +36,15 @@ describe('presence at the table', () => {
   });
 
   it('shows the GM who is at the table', () => {
-    FakeSocket.last.receive({
-      type: 'presence.updated',
-      participants: [ANA_PRESENCE, BIA_PRESENCE],
-    });
+    const before = [readPlayer('Ana'), readPlayer('Bia')];
 
-    expect(readPlayer('Ana')).toContain('Na mesa');
-    expect(readPlayer('Bia')).toContain('Fora da mesa');
+    FakeSocket.last.receive({ type: 'presence.updated', participants: [{ ...ANA_PRESENCE, isConnected: false }, { ...BIA_PRESENCE, isConnected: true }] });
+
+    expect(before).toEqual(['AnaNa mesaSem senha', 'BiaFora da mesaCom senha'].map((text) => expect.stringContaining(text) as string));
+    expect([readPlayer('Ana'), readPlayer('Bia')]).toEqual(['AnaFora da mesa', 'BiaNa mesa'].map((text) => expect.stringContaining(text) as string));
   });
 
   it('shows nothing about presence while it does not know', () => {
-    FakeSocket.last.receive({ type: 'presence.updated', participants: [ANA_PRESENCE] });
-
     const before = readPlayer('Ana');
     FakeSocket.last.end(1006);
 
@@ -70,7 +69,6 @@ describe('presence at the table', () => {
       return new Response(null, { status: 204 });
     };
 
-    await userEvent.click(screen.getByRole('button', { name: 'Ajustes' }));
     await userEvent.click(screen.getByRole('button', { name: 'Sair da mesa' }));
 
     expect(await screen.findByRole('radio', { name: 'Mestre' })).toBeDefined();
