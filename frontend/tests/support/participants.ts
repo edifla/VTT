@@ -7,3 +7,4 @@ export const BIA_PLAYER = { id: 'bia', name: 'Bia', color: 'blue' as const, hasP
 
 export const ANA_PRESENCE = { id: 'ana', name: 'Ana', color: 'coral', isConnected: true, isMe: false };
 export const BIA_PRESENCE = { id: 'bia', name: 'Bia', color: 'blue', isConnected: false, isMe: false };
+export const GM_PRESENCE = { id: 'gm', name: 'Mestre', color: 'amber', isConnected: true, isMe: true };

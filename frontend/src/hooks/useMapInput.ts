@@ -7,10 +7,10 @@ const PANEL_WIDTH = 320;
 const COLLAPSED_MARGINS = { left: BUTTONS_WIDTH, right: BUTTONS_WIDTH };
 const OPEN_MARGINS = { left: BUTTONS_WIDTH, right: BUTTONS_WIDTH + PANEL_WIDTH };
 
-export function useMapInput({ scene, view, isGm, selectedId, isPanelOpen }: MapInputSource): MapInput | null {
+export function useMapInput({ scene, view, isLost, isGm, selectedId, isPanelOpen }: MapInputSource): MapInput | null {
   return useMemo(() => {
     if (!scene || !view) return null;
     const margins = isPanelOpen ? OPEN_MARGINS : COLLAPSED_MARGINS;
-    return { scene, tokens: view.tokens, lights: view.lights, isGm, selectedId, margins };
-  }, [scene, view, isGm, selectedId, isPanelOpen]);
+    return { scene, tokens: view.tokens, lights: view.lights, isGm, isLost, selectedId, margins };
+  }, [scene, view, isLost, isGm, selectedId, isPanelOpen]);
 }

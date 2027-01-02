@@ -14,6 +14,7 @@ const SCREENS = [{ width: 1024, height: 640 }, { width: 1440, height: 900 }];
 const TABLE_GREEN = 0x24;
 const BUTTONS_WIDTH = 68;
 const EDGE = 4;
+const BELOW_NOTICE = 64;
 
 async function findArea(page: Page, from: Square, to: Square): Promise<Area> {
   const [left, top] = await findSquare(page, { column: from.column - 0.5, row: from.row - 0.5 });
@@ -48,7 +49,7 @@ test('shows nothing of the map to a player without a token, at any zoom', async 
   await registerAna(gm);
   const ana = await enterAsAna(browser, table.address);
   await ana.getByRole('button', { name: 'Recolher o painel' }).click();
-  const area = { x: BUTTONS_WIDTH, y: 0, width: 900, height: 720 };
+  const area = { x: BUTTONS_WIDTH, y: BELOW_NOTICE, width: 900, height: 720 - BELOW_NOTICE };
   const brightness = [await readBrightest(ana, [area])];
 
   for (const button of ['Afastar', 'Afastar', 'Ver o mapa inteiro', 'Aproximar', 'Aproximar']) {

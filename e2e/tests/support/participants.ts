@@ -21,10 +21,16 @@ export async function registerAna(gm: Page): Promise<void> {
   await registerPlayer(gm, 'Ana');
 }
 
+export async function giveToken(gm: Page, token: string, player: string): Promise<void> {
+  await gm.getByRole('button', { name: `${token}, coluna` }).press('Shift+F10');
+  await gm.getByRole('menuitemradio', { name: player }).click();
+  await expect(gm.getByRole('menuitemradio', { name: player, checked: true })).toBeVisible();
+  await gm.keyboard.press('Escape');
+}
+
 export async function giveWarriorToAna(gm: Page): Promise<void> {
   await registerAna(gm);
-  await gm.getByLabel('Quem controla Guerreira').selectOption('Ana');
-  await expect(gm.getByText('Guerreira foi entregue ao jogador.')).toBeVisible();
+  await giveToken(gm, 'Guerreira', 'Ana');
 }
 
 export async function enterTable(page: Page, address: string, name: string): Promise<void> {
@@ -47,6 +53,7 @@ export async function openTable(gm: Page, browser: Browser, table: { address: st
 }
 
 export async function leaveTable(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Ajustes' }).press('Enter');
+  const settings = page.getByRole('button', { name: 'Ajustes' });
+  if ((await settings.getAttribute('aria-expanded')) === 'false') await settings.press('Enter');
   await page.getByRole('button', { name: 'Sair da mesa' }).press('Enter');
 }

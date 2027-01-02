@@ -17,6 +17,7 @@ export function useMap(input: MapInput | null, actions: MapActions): MapView {
     let isCurrent = true;
     const opening = openMap(host, {
       onSelect(tokenId) { actionsRef.current.onSelect(tokenId); },
+      onOpenMenu(tokenId) { actionsRef.current.onOpenMenu(tokenId); },
       onMove(tokenId, position) { actionsRef.current.onMove(tokenId, position); },
     });
     opening.then((opened) => { if (isCurrent) setMap(opened); }, () => { if (isCurrent) setHasFailed(true); });

@@ -5,7 +5,7 @@ import { listenToMap } from '../../../src/canvas/mapEvents';
 const POINTER = { clientX: 130, clientY: 70, button: 0 };
 
 describe('listenToMap', () => {
-  const calls = { press: vi.fn(), drag: vi.fn(), release: vi.fn(), cancel: vi.fn(), zoom: vi.fn(), resize: vi.fn() };
+  const calls = { press: vi.fn(), drag: vi.fn(), release: vi.fn(), cancel: vi.fn(), openMenu: vi.fn(), zoom: vi.fn(), resize: vi.fn() };
   const observer = { observe: vi.fn(), disconnect: vi.fn() };
   let host: HTMLElement;
   let stop: () => void;
@@ -45,6 +45,24 @@ describe('listenToMap', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     expect(calls.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('takes Escape for itself only when it cancels a drag', () => {
+    calls.cancel.mockReturnValueOnce(true).mockReturnValueOnce(false);
+    const presses = [1, 2].map(() => new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+
+    presses.forEach((press) => window.dispatchEvent(press));
+
+    expect(presses.map(({ defaultPrevented }) => defaultPrevented)).toEqual([true, false]);
+  });
+
+  it('asks for the menu with the right button instead of opening the one of the browser', () => {
+    const rightClick = new MouseEvent('contextmenu', { ...POINTER, button: 2, cancelable: true });
+
+    host.dispatchEvent(rightClick);
+
+    expect(calls.openMenu).toHaveBeenCalledExactlyOnceWith({ x: 30, y: 20 });
+    expect(rightClick.defaultPrevented).toBe(true);
   });
 
   it('zooms in when the wheel goes up, without scrolling the page', () => {

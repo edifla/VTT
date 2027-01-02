@@ -7,5 +7,6 @@ export type IconButtonProps = {
   isPressed?: boolean;
   isExpanded?: boolean;
   isHighlighted?: boolean;
+  isFlat?: boolean;
   onClick?: () => void;
 };

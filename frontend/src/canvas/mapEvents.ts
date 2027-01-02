@@ -3,13 +3,12 @@ import type { MapController } from './MapController';
 
 const ZOOM_SPEED = 0.0015;
 
-export function listenToMap(host: HTMLElement, controller: MapController): () => void {
-  const listeners = new AbortController();
-  const { signal } = listeners;
-  function getPoint({ clientX, clientY }: MouseEvent): Point {
-    const { left, top } = host.getBoundingClientRect();
-    return { x: clientX - left, y: clientY - top };
-  }
+function getPoint({ currentTarget, clientX, clientY }: MouseEvent): Point {
+  const { left, top } = currentTarget instanceof Element ? currentTarget.getBoundingClientRect() : { left: 0, top: 0 };
+  return { x: clientX - left, y: clientY - top };
+}
+
+function listenToGestures(host: HTMLElement, controller: MapController, signal: AbortSignal): void {
   host.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     host.setPointerCapture(event.pointerId);
@@ -19,7 +18,19 @@ export function listenToMap(host: HTMLElement, controller: MapController): () =>
   host.addEventListener('pointerup', () => { controller.release(); }, { signal });
   host.addEventListener('pointercancel', () => { controller.cancel(); }, { signal });
   host.addEventListener('mousedown', (event) => { event.preventDefault(); }, { signal });
-  window.addEventListener('keydown', ({ key }) => { if (key === 'Escape') controller.cancel(); }, { signal });
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && controller.cancel()) event.preventDefault();
+  }, { signal, capture: true });
+}
+
+export function listenToMap(host: HTMLElement, controller: MapController): () => void {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  listenToGestures(host, controller, signal);
+  host.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    controller.openMenu(getPoint(event));
+  }, { signal });
   host.addEventListener('wheel', (event) => {
     event.preventDefault();
     controller.zoom(getPoint(event), Math.exp(-event.deltaY * ZOOM_SPEED));

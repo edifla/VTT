@@ -11,12 +11,12 @@ test('shows the move of the player to the GM only after the token is released', 
   const ana = await enterAsAna(browser, table.address);
 
   await startDrag(ana, START, { column: 5, row: 6 });
-  await expect(ana.getByRole('button', { name: 'Guerreira coluna 8, linha 5' })).toBeVisible();
-  await expect(gm.getByRole('button', { name: 'Guerreira coluna 8, linha 5' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Guerreira, coluna 8, linha 5' })).toBeVisible();
+  await expect(gm.getByRole('button', { name: 'Guerreira, coluna 8, linha 5' })).toBeVisible();
   await ana.mouse.up();
 
   await expect(ana.getByText('Guerreira: coluna 6, linha 7.')).toBeVisible();
-  await expect(gm.getByRole('button', { name: 'Guerreira coluna 6, linha 7' })).toBeVisible();
+  await expect(gm.getByRole('button', { name: 'Guerreira, coluna 6, linha 7' })).toBeVisible();
 });
 
 test('stops the player at the wall, by mouse and keyboard, but not the GM', async ({ page: gm, table, browser }) => {
@@ -30,11 +30,11 @@ test('stops the player at the wall, by mouse and keyboard, but not the GM', asyn
   await expect(ana.getByText('Guerreira: coluna 10, linha 5.')).toBeVisible();
   await ana.keyboard.press('ArrowRight');
   await expect(ana.getByText('Movimento bloqueado.')).toBeVisible();
-  await expect(gm.getByRole('button', { name: 'Guerreira coluna 10, linha 5' })).toBeVisible();
+  await expect(gm.getByRole('button', { name: 'Guerreira, coluna 10, linha 5' })).toBeVisible();
 
   await dragToken(gm, { column: 9, row: 4 }, { column: 11, row: 4 });
 
-  await expect(ana.getByRole('button', { name: 'Guerreira coluna 12, linha 5' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Guerreira, coluna 12, linha 5' })).toBeVisible();
 });
 
 test('shows a token behind the wall only when the player goes around it', async ({ page: gm, table, browser }) => {

@@ -7,6 +7,7 @@ export type MapInput = {
   tokens: readonly VisibleToken[];
   lights: readonly Light[];
   isGm: boolean;
+  isLost: boolean;
   selectedId: string | null;
   margins: MapMargins;
 };

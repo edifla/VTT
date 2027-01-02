@@ -23,16 +23,17 @@ test('continues from where it stopped after the server restarts', async ({ page:
   await expect(gm.getByText(NOTICE)).toBeVisible();
   expect(await map.boundingBox()).toEqual(mapBox);
   await dragToken(ana, { column: 5, row: 6 }, { column: 2, row: 2 });
+  await ana.keyboard.press('ArrowLeft');
   await expect(ana.getByText('Sem conexão com o servidor. Nada mudou.')).toBeVisible();
   await table.start();
 
   await expect(ana.getByText(NOTICE)).toBeHidden({ timeout: RECONNECTION_LIMIT_MS });
   await expect(gm.getByText(NOTICE)).toBeHidden({ timeout: RECONNECTION_LIMIT_MS });
   expect(exitCode).toBe(0);
-  await expect(gm.getByRole('button', { name: 'Guerreira coluna 6, linha 7' })).toBeVisible();
+  await expect(gm.getByRole('button', { name: 'Guerreira, coluna 6, linha 7' })).toBeVisible();
   await expect(gm.getByRole('button', { name: 'Acender Tocha' })).toBeVisible();
   await dragToken(ana, { column: 5, row: 6 }, { column: 4, row: 6 });
-  await expect(gm.getByRole('button', { name: 'Guerreira coluna 5, linha 7' })).toBeVisible();
+  await expect(gm.getByRole('button', { name: 'Guerreira, coluna 5, linha 7' })).toBeVisible();
 });
 
 test('keeps the token of an absent player, and the GM can move it', async ({ page: gm, table, browser }) => {
@@ -46,5 +47,5 @@ test('keeps the token of an absent player, and the GM can move it', async ({ pag
   await expect(gm.getByText('Guerreira: coluna 4, linha 3.')).toBeVisible();
   const returned = await enterAsAna(browser, table.address);
 
-  await expect(returned.getByRole('button', { name: 'Guerreira coluna 4, linha 3' })).toBeVisible();
+  await expect(returned.getByRole('button', { name: 'Guerreira, coluna 4, linha 3' })).toBeVisible();
 });

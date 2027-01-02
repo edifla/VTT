@@ -43,7 +43,7 @@ describe('table of the player', () => {
   it('moves the selected token one square with an arrow and announces the result', async () => {
     await userEvent.click(screen.getByRole('button', { name: /Guerreira/ }));
     await userEvent.keyboard('{ArrowRight}');
-    const beforeAnswer = screen.getByRole('button', { name: /Guerreira/ }).textContent;
+    const beforeAnswer = screen.getByRole('button', { name: /Guerreira/ }).ariaLabel;
 
     answer({ type: 'command.accepted' });
     showWarriorAt(1, 8);
@@ -72,7 +72,7 @@ describe('table of the player', () => {
     expect(screen.getByRole('button', { name: /coluna 10, linha 5/ })).toBeDefined();
   });
 
-  it('selects on the map, gives the focus to the token in the list and sends the move', () => {
+  it('selects on the map, gives it the focus and sends the move', () => {
     const actions = vi.mocked(openMap).mock.lastCall?.[1];
 
     act(() => { actions?.onSelect('warrior'); });
@@ -90,6 +90,5 @@ describe('table of the player', () => {
   it('shows a token of someone else without any control', () => {
     expect(screen.getByText('Goblin')).toBeDefined();
     expect(screen.queryByRole('button', { name: /Goblin/ })).toBeNull();
-    expect(screen.queryByRole('combobox')).toBeNull();
   });
 });

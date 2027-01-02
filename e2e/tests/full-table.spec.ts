@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
-import { enterTable, registerPlayer, setUpTable } from './support/participants.js';
+import { enterTable, giveToken, registerPlayer, setUpTable } from './support/participants.js';
 import { test } from './support/table.js';
 import { getDelays, getSeenTokens, recordTraffic } from './support/tableTraffic.js';
 import type { Traffic } from './support/tableTraffic.js';
@@ -25,10 +25,9 @@ async function enter(browser: Browser, address: string, name: string): Promise<P
   return { page, traffic };
 }
 
-async function giveToken(gm: Page, token: string, player: string): Promise<void> {
+async function registerOwner(gm: Page, player: string, token: string): Promise<void> {
   await registerPlayer(gm, player);
-  await gm.getByLabel(`Quem controla ${token}`).selectOption(player);
-  await expect(gm.getByText(`${token} foi entregue ao jogador.`)).toBeVisible();
+  await giveToken(gm, token, player);
 }
 
 async function move({ page, traffic }: Participant, key: string): Promise<void> {
@@ -61,13 +60,13 @@ test('keeps a GM and 5 players in agreement after 100 moves', async ({ page: gm,
   await gm.setViewportSize(SMALL_SCREEN);
   const gmTraffic = recordTraffic(gm);
   await setUpTable(gm, table.setupAddress);
-  await giveToken(gm, 'Guerreira', 'Ana');
-  await giveToken(gm, 'Goblin', 'Bia');
+  await registerOwner(gm, 'Ana', 'Guerreira');
+  await registerOwner(gm, 'Bia', 'Goblin');
   const ana = await enter(browser, table.address, 'Ana');
   const bia = await enter(browser, table.address, 'Bia');
   const observers = await enterObservers(gm, browser, table.address);
-  await ana.page.getByRole('button', { name: /Guerreira/ }).click();
-  await bia.page.getByRole('button', { name: /Goblin/ }).click();
+  await ana.page.getByRole('button', { name: /Guerreira/ }).press('Enter');
+  await bia.page.getByRole('button', { name: /Goblin/ }).press('Enter');
 
   const biaMoves = getMoves('ArrowLeft', 'ArrowRight');
   for (const [index, key] of getMoves('ArrowRight', 'ArrowLeft').entries()) {

@@ -51,6 +51,14 @@ describe('listenToMapKeys', () => {
     expect(camera.pan).not.toHaveBeenCalled();
   });
 
+  it('keeps the menu of the browser away from the map', () => {
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+
+    layer.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it('receives the focus only while the map is open', () => {
     const whileOpen = layer.tabIndex;
 

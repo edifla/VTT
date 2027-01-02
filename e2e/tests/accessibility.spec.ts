@@ -13,10 +13,15 @@ async function findProblems(page: Page): Promise<string[]> {
 
 test('finds no accessibility problems on the table of the GM and of the player', async ({ page: gm, table, browser }) => {
   const ana = await openTable(gm, browser, table);
+  await gm.getByRole('button', { name: /^Goblin/ }).press('Shift+F10');
+  expect(await findProblems(gm)).toEqual([]);
+  await gm.keyboard.press('Escape');
+
+  expect(await findProblems(gm)).toEqual([]);
+  await gm.getByRole('button', { name: 'Ajustes' }).click();
 
   for (const page of [gm, ana]) {
-    expect(await findProblems(page)).toEqual([]);
-    await page.getByRole('button', { name: 'Ajustes' }).click();
+    await expect(page.getByRole('button', { name: 'Ajustes', expanded: true })).toBeVisible();
     expect(await findProblems(page)).toEqual([]);
     await page.getByRole('button', { name: 'Recolher o painel' }).click();
     expect(await findProblems(page)).toEqual([]);

@@ -7,7 +7,8 @@ import { SQUARE_SIZE } from './scale';
 
 const RADIUS = 35;
 const RING_WIDTH = 5;
-const MOVE_MS = 180;
+const SELECTED_RING_WIDTH = 9;
+export const MOVE_MS = 180;
 const OUTLINE = 0x16242a;
 const TORCH = 0xf5bd4f;
 const CHALK = 0xeef4f1;
@@ -44,7 +45,8 @@ export class TokenShape {
       this.to = target;
       this.start = performance.now();
     }
-    this.ring.clear().circle(0, 0, RADIUS).stroke({ color: isSelected ? TORCH : CHALK, width: RING_WIDTH });
+    const stroke = isSelected ? { color: TORCH, width: SELECTED_RING_WIDTH } : { color: CHALK, width: RING_WIDTH };
+    this.ring.clear().circle(0, 0, RADIUS).stroke(stroke);
   }
 
   advance(now: number): boolean {

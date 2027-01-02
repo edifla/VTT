@@ -1,8 +1,8 @@
 import type { Light } from '@vtt/shared';
-import type { TokenPanelProps } from './TokenPanelProps';
 
-export type GmToolsProps = Pick<TokenPanelProps, 'tokens' | 'controls'> & {
+export type GmToolsProps = {
   lights: readonly Light[];
+  onToggleLight: (light: Light) => void;
   connectedIds: readonly string[] | null;
   onSessionOver: () => Promise<void>;
 };

@@ -9,7 +9,7 @@ import { clickOn, openPlayerTable } from '../support/playerTable';
 vi.mock('../../src/canvas/openMap');
 
 const map = createOpenedMap();
-const ORDER = ['Selecionar', 'Vista do mapa', 'Aproximar', 'Afastar', 'Ver o mapa inteiro', 'Mesa', 'Ajustes', 'Recolher o painel'];
+const ORDER = ['Selecionar', 'Vista do mapa', 'Guerreira, coluna 8, linha 5', 'Aproximar', 'Afastar', 'Ver o mapa inteiro', 'Ajustes', 'Recolher o painel'];
 
 describe('controls over the map', () => {
   beforeEach(() => openPlayerTable(map));
@@ -31,7 +31,7 @@ describe('controls over the map', () => {
     expect(map.camera[command]).toHaveBeenCalledOnce();
   });
 
-  it('follows the order tools, map, zoom, tabs and panel with Tab', async () => {
+  it('follows the order tools, map, tokens, zoom, tabs and panel with Tab', async () => {
     const reached: [string, string | null | undefined][] = [];
 
     for (const name of ORDER) {

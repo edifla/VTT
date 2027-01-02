@@ -18,13 +18,14 @@ function finishPendingPromises(): Promise<void> {
 }
 
 describe('arrow keys pressed in a fast sequence', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     FakeSocket.install();
     vi.mocked(openMap).mockResolvedValue(createOpenedMap());
     render(<TableView participant={{ id: 'ana', name: 'Ana', role: 'player' }} onLeave={vi.fn()} onSessionOver={vi.fn()} />);
     FakeSocket.last.open();
     FakeSocket.last.receive({ type: 'scene.loaded', scene: SCENE });
     showWarriorAt(0, 7);
+    await screen.findByRole('button', { name: /Guerreira/ });
   });
 
   afterEach(() => {
@@ -42,7 +43,7 @@ describe('arrow keys pressed in a fast sequence', () => {
       showWarriorAt(1, 8);
       FakeSocket.last.receive({ type: 'command.accepted', commandId: '1' });
       await finishPendingPromises();
-      expect(warrior.textContent).toContain('coluna 8, linha 5');
+      expect(warrior.ariaLabel).toContain('coluna 8, linha 5');
       fireEvent.keyDown(warrior, { key: 'ArrowRight' });
     });
 
