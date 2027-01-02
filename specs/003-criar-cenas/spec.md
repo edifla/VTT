@@ -24,7 +24,7 @@ Os mapas do mestre têm segredos. Por isso a spec também define o que o navegad
 | E5 | Mapas de região, sem grid | Mapa aberto: todos veem tudo |
 | E6 | Troca entre cenas | O mestre prepara uma cena enquanto os jogadores estão em outra |
 | E7 | Tokens dos jogadores na troca | Vão junto com os jogadores |
-| E8 | Claridade da cena | Escura se o arquivo tiver luzes, clara se não tiver |
+| E8 | Claridade da cena | Escura se a cena receber luzes do arquivo, clara se não receber |
 | E9 | Luzes do arquivo | Metade do alcance com luz normal e metade com penumbra, sem cor |
 
 Os números de tarefas abaixo são estimativas.
@@ -62,6 +62,7 @@ Com a C, o jogador recebe:
 - O VTT não sabe o que está desenhado. Se a imagem mostra uma porta secreta, o jogador a vê quando chega perto.
 - O que o jogador já viu não pode ser recolhido. Ele pode ter feito uma captura de tela.
 - Em um mapa aberto (E5), o mestre decide mostrar tudo, e por isso o navegador recebe tudo.
+- Em uma cena com grid, clara e sem paredes (E8), nada bloqueia a visão. O jogador com token nela vê o mapa inteiro, com as salas secretas desenhadas, mesmo na opção C. Isso acontece com todo mapa criado só com a imagem, enquanto a cena for clara. O mestre é avisado antes.
 
 ### E2. Formatos aceitos
 
@@ -143,8 +144,10 @@ Hoje toda cena é escura, e um mapa sem luzes apareceria todo preto para os joga
 
 | Opção | O que muda |
 | --- | --- |
-| **A. Cena clara ou escura, com sugestão automática (recomendada, a confirmar)** | Escura se o arquivo tiver luzes, clara se não tiver. O mestre pode mudar. Na cena clara, o jogador vê até onde as paredes deixam, sem precisar de tocha |
+| **A. Cena clara ou escura, com sugestão automática (recomendada, a confirmar)** | Escura se a cena receber luzes do arquivo, clara se não receber. Se o mestre importar sem as luzes, a sugestão passa a ser clara. Ele pode mudar. Na cena clara, o jogador vê até onde as paredes deixam, sem precisar de tocha |
 | B. Sempre escura | Nenhum trabalho a mais, mas um mapa só com a imagem fica sem uso até existir a criação de luzes |
+
+**Consequência da A:** em uma cena clara e sem paredes, como a criada só com a imagem, os jogadores com token veem o mapa inteiro. O VTT avisa o mestre, mas não impede. Para esconder o mapa, ele precisa de um arquivo com paredes. Se deixar escura uma cena sem luzes, os jogadores não veem o mapa, porque ainda não há como criar luzes.
 
 Os níveis intermediários, como penumbra na cena toda, ficam para outra spec.
 
@@ -203,7 +206,7 @@ O mestre envia um arquivo Universal VTT, confere um resumo e cria a cena com gri
 3. **Dado** o resumo, **quando** o mestre confirma, **então** a cena entra na lista, e a tela dos jogadores não muda.
 4. **Dado** o resumo, **quando** o mestre cancela, **então** nada fica guardado.
 5. **Dado** um mapa exportado com recorte, **quando** ele é importado, **então** paredes e luzes ficam sobre os mesmos pontos do desenho.
-6. **Dado** um mapa com a luz já pintada na imagem, **quando** o mestre desmarca "Trazer as luzes" no resumo, **então** a cena é criada sem elas.
+6. **Dado** um mapa com a luz já pintada na imagem, **quando** o mestre desmarca "Trazer as luzes" no resumo, **então** a claridade sugerida passa a ser clara (E8), e a cena é criada sem as luzes.
 7. **Dado** um arquivo danificado, de outro tipo ou acima dos limites, **quando** ele é enviado, **então** o mestre lê o que está errado e como resolver, e nada é criado.
 
 ---
@@ -234,13 +237,14 @@ O jogador usa a cena nova e recebe só o que pode ver.
 
 **Teste independente**: inspecionar tudo o que o navegador do jogador recebe em uma cena com sala fechada, porta, luz e token escondidos.
 
-**Cenários de aceite** (1 e 2 dependem da E1):
+**Cenários de aceite** (1 e 2 dependem da E1, e o 6 depende da E8):
 
 1. **Dado** uma sala que nenhum token do jogador vê, **quando** os dados recebidos pelo navegador dele são inspecionados, **então** não há a imagem da sala nem as paredes, portas, luzes e tokens dela.
 2. **Dado** esse jogador, **quando** o token dele passa a ver a sala, **então** a parte visível aparece na tela dele.
 3. **Dado** uma porta importada, **quando** o jogador a vê ou tenta atravessá-la, **então** nada na tela, nos dados ou na recusa a diferencia de uma parede.
 4. **Dado** um jogador conectado, **quando** ele tenta abrir a lista, a imagem, a miniatura ou o arquivo de qualquer cena, inclusive pelo endereço direto, **então** o servidor recusa sem dizer se a cena existe.
 5. **Dado** um jogador, **quando** ele tenta enviar, mudar, apagar ou colocar uma cena em jogo, **então** o servidor recusa.
+6. **Dado** uma cena com grid, clara e sem paredes, **quando** o mestre vê o resumo ou vai colocá-la em jogo, **então** é avisado de que os jogadores com token nela verão o mapa inteiro, e pode cancelar. O mesmo aviso aparece antes de ele tornar clara uma cena sem paredes que já está em jogo.
 
 ---
 
@@ -360,6 +364,7 @@ O mestre corrige uma cena já criada e apaga as que não usa.
 **Claridade**
 
 - **FR-018**: Cada cena com grid DEVE ser clara ou escura, conforme a E8. Na clara, o jogador vê tudo o que está na linha de visão dos tokens dele.
+- **FR-031**: Se uma cena com grid for clara e não tiver paredes, o sistema DEVE avisar o mestre de que os jogadores com token nela verão o mapa inteiro. O aviso DEVE aparecer no resumo, antes de a cena entrar em jogo e antes de uma cena em jogo ficar assim (E8).
 
 **Cenas**
 
