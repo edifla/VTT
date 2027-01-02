@@ -5,4 +5,5 @@ export type TableNoticesProps = {
   hasNoToken: boolean;
   result: string;
   isPanelOpen: boolean;
+  areLightsOpen: boolean;
 };

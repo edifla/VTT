@@ -16,6 +16,8 @@ test('finds no accessibility problems on the table of the GM and of the player',
   await gm.getByRole('button', { name: /^Goblin/ }).press('Shift+F10');
   expect(await findProblems(gm)).toEqual([]);
   await gm.keyboard.press('Escape');
+  await gm.getByRole('button', { name: 'Luzes' }).click();
+  await expect(gm.getByRole('switch', { name: 'Tocha' })).toBeVisible();
 
   expect(await findProblems(gm)).toEqual([]);
   await gm.getByRole('button', { name: 'Ajustes' }).click();
@@ -30,6 +32,7 @@ test('finds no accessibility problems on the table of the GM and of the player',
 
 test('finds no accessibility problems while the connection is lost', async ({ page: gm, table, browser }) => {
   const ana = await openTable(gm, browser, table);
+  await gm.getByRole('button', { name: 'Luzes' }).click();
   await table.stop();
 
   for (const page of [gm, ana]) {

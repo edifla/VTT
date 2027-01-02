@@ -38,16 +38,39 @@ test('reveals the other side of the wall when the player goes around it', async 
 
 test('puts out and lights the torch for everyone, but only the GM can do it', async ({ page: gm, table, browser }) => {
   const ana = await openTable(gm, browser, table);
-  await expect(ana.getByRole('heading', { name: 'Luzes' })).toBeHidden();
+  const torch = gm.getByRole('switch', { name: 'Tocha' });
+  await expect(ana.getByRole('button', { name: 'Selecionar' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Luzes' })).toHaveCount(0);
 
-  await gm.getByRole('button', { name: 'Apagar Tocha' }).click();
+  await gm.getByRole('button', { name: 'Luzes' }).click();
+  await expect(gm.getByText('Acesa, alcança 12 m')).toBeVisible();
+  await torch.click();
   await expect(gm.getByText('Tocha: luz apagada.')).toBeVisible();
   await expect.poll(() => readShades(ana)).toEqual(BLACK);
   await expect(ana.getByRole('button', { name: /Guerreira/ })).toBeVisible();
   await expect.poll(() => readShades(gm)).toMatchObject({ bright: 'dark', outOfReach: 'dark' });
 
-  await gm.getByRole('button', { name: 'Acender Tocha' }).click();
+  await torch.click();
   await expect.poll(() => readShades(ana)).toMatchObject({ bright: 'bright', dim: 'dim' });
+  await gm.getByRole('button', { name: 'Selecionar' }).click();
+  await expect(torch).toBeHidden();
+});
+
+test('controls the torch with the keyboard alone', async ({ page: gm, table }) => {
+  await setUpTable(gm, table.setupAddress);
+  await gm.getByRole('button', { name: 'Selecionar' }).focus();
+
+  await gm.keyboard.press('Tab');
+  await gm.keyboard.press('Enter');
+  await gm.keyboard.press('Tab');
+  await gm.keyboard.press('Space');
+
+  await expect(gm.getByRole('switch', { name: 'Tocha', checked: false })).toBeFocused();
+  await expect(gm.getByText('Apagada, alcança 12 m')).toBeVisible();
+  await gm.keyboard.press('Shift+Tab');
+  await gm.keyboard.press('Shift+Tab');
+  await gm.keyboard.press('Enter');
+  await expect(gm.getByRole('region', { name: 'Luzes' })).toBeHidden();
 });
 
 test('shows a dark scene and a notice to a player without a token', async ({ page: gm, table, browser }) => {
