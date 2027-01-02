@@ -2,7 +2,7 @@ import type { LightsPanelProps } from '../types/LightsPanelProps';
 import { LightItem } from './LightItem';
 
 const TITLE_ID = 'lights-title';
-const BOX = 'absolute top-3 left-17 z-10 flex max-h-[calc(100dvh-1.5rem)] w-68 flex-col rounded-sm border border-divider bg-panel shadow-lg shadow-black/50';
+const BOX = 'absolute top-3 left-17 z-10 flex max-h-[calc(60dvh-2rem)] w-68 flex-col rounded-sm border border-divider bg-panel shadow-lg shadow-black/50';
 
 export function LightsPanel({ lights, metersPerSquare, isLocked, onToggle }: LightsPanelProps) {
   return (

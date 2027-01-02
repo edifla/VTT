@@ -18,9 +18,10 @@ function getAppearance({ isHighlighted, isFlat }: IconButtonProps): string {
 }
 
 export function IconButton(props: IconButtonProps) {
-  const { label, icon, labelSide, isPressed, isExpanded, onClick } = props;
+  const { id, label, icon, labelSide, isPressed, isExpanded, onClick } = props;
   return (
     <button
+      id={id}
       type="button"
       aria-label={label}
       aria-pressed={isPressed}

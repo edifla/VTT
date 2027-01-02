@@ -13,12 +13,12 @@ export function PlayerPasswordFields(props: PlayerPasswordFieldsProps) {
         <TextField label={hasPassword ? 'Nova senha (opcional)' : 'Senha (opcional)'} type="password" value={password} onChange={onPasswordChange} autoComplete="new-password" maxLength={LONGEST_PASSWORD} />
       )}
       {hasPassword && (
-        <label className="flex items-center gap-3">
+        <label className="col-span-2 flex items-center gap-3">
           <input type="checkbox" checked={removesPassword} onChange={(event) => { onRemovalChange(event.target.checked); }} className="size-5 accent-torch" />
           Remover a senha
         </label>
       )}
-      <div role="status">{isUnprotected && <p className="border-l-4 border-torch pl-3 text-torch">{NO_PASSWORD_WARNING}</p>}</div>
+      <div role="status" className="col-span-2">{isUnprotected && <p className="text-base text-torch">{NO_PASSWORD_WARNING}</p>}</div>
     </>
   );
 }

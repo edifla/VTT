@@ -9,7 +9,7 @@ import { TextField } from './TextField';
 
 const LONGEST_NAME = 30;
 
-export function PlayerForm({ player, onSubmit, onCancel }: PlayerFormProps) {
+export function PlayerForm({ player, isLocked, onSubmit, onCancel }: PlayerFormProps) {
   const [name, setName] = useState(player?.name ?? '');
   const [password, setPassword] = useState('');
   const [removesPassword, setRemovesPassword] = useState(false);
@@ -22,15 +22,15 @@ export function PlayerForm({ player, onSubmit, onCancel }: PlayerFormProps) {
   }
   function handleSubmit(event: SyntheticEvent): void {
     event.preventDefault();
-    void submit(save);
+    if (!isLocked) void submit(save);
   }
   return (
-    <form onSubmit={handleSubmit} aria-label={player ? `Editar ${player.name}` : 'Cadastrar jogador'} className="grid gap-4">
+    <form onSubmit={handleSubmit} aria-label={player ? `Editar ${player.name}` : 'Cadastrar jogador'} className="grid grid-cols-2 items-end gap-3">
       <TextField label="Nome" value={name} onChange={setName} maxLength={LONGEST_NAME} isRequired />
       <PlayerPasswordFields hasPassword={player?.hasPassword ?? false} password={password} onPasswordChange={setPassword} removesPassword={removesPassword} onRemovalChange={setRemovesPassword} />
-      <ErrorMessage text={error} />
-      <div className="flex gap-3">
-        <Button isSubmit isBusy={isPending}>{player ? 'Salvar' : 'Cadastrar jogador'}</Button>
+      <div className="col-span-2"><ErrorMessage text={error} /></div>
+      <div className="col-span-2 flex gap-3">
+        <Button isSubmit isBusy={isPending || isLocked}>{player ? 'Salvar' : 'Cadastrar jogador'}</Button>
         {onCancel && <Button tone="quiet" onClick={onCancel}>Cancelar</Button>}
       </div>
     </form>

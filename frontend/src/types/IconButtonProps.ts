@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 export type IconButtonProps = {
+  id?: string;
   label: string;
   icon: ReactNode;
   labelSide: 'left' | 'right' | 'below';

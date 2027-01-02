@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { GM_PASSWORD, leaveTable, setUpTable } from './support/participants.js';
+import { GM_PASSWORD, leaveTable, openPlayers, setUpTable } from './support/participants.js';
 import { test } from './support/table.js';
 
 test('lets the GM register a player, who enters from another browser', async ({ page: gm, table, browser }) => {
@@ -8,6 +8,7 @@ test('lets the GM register a player, who enters from another browser', async ({ 
   await player.goto(table.address);
   await expect(player.getByText('Peça ao mestre para cadastrar você')).toBeVisible();
 
+  await openPlayers(gm);
   await gm.getByLabel('Nome').fill('Ana');
   await gm.getByLabel('Senha (opcional)').fill('vela');
   await gm.getByRole('button', { name: 'Cadastrar jogador' }).click();
@@ -21,7 +22,8 @@ test('lets the GM register a player, who enters from another browser', async ({ 
   await player.getByRole('button', { name: 'Entrar na mesa' }).click();
 
   await expect(player.getByRole('img', { name: 'Mapa: Sala da tocha' })).toBeVisible();
-  await expect(player.getByRole('heading', { name: 'Jogadores' })).toBeHidden();
+  await expect(player.getByRole('region', { name: 'Na mesa' })).toContainText('Anavocê');
+  await expect(player.getByRole('button', { name: 'Gerenciar jogadores' })).toHaveCount(0);
 });
 
 test('works with the keyboard alone', async ({ page, table }) => {
@@ -32,11 +34,14 @@ test('works with the keyboard alone', async ({ page, table }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.type(GM_PASSWORD);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeVisible();
-  await page.getByLabel('Nome').focus();
+  await page.getByRole('region', { name: 'Na mesa' }).getByRole('button', { name: 'Gerenciar jogadores' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Jogadores', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.type('Ana');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Ana' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await leaveTable(page);
   await expect(page.getByRole('radio', { name: 'Ana' })).toBeVisible();
 
@@ -52,15 +57,16 @@ test('keeps the GM in after a reload and hides the code from the address', async
 
   await page.reload();
 
-  await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Na mesa' })).toContainText('Mestrevocê');
   expect(page.url()).toBe(`${table.address}/`);
 });
 
 test('shows the GM who is at the table and ends the access of a removed player', async ({ page: gm, table, browser }) => {
   await setUpTable(gm, table.setupAddress);
+  const players = await openPlayers(gm);
   await gm.getByLabel('Nome').fill('Ana');
   await gm.keyboard.press('Enter');
-  const ana = gm.getByRole('region', { name: 'Jogadores' }).getByRole('listitem');
+  const ana = players.getByRole('listitem');
   await expect(ana).toContainText('Fora da mesa');
   const player = await (await browser.newContext()).newPage();
   await player.goto(table.address);

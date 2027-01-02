@@ -67,7 +67,7 @@ describe('PlayersPanel', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Bia' }).closest('li'));
   });
 
-  it('removes a player only after confirmation and moves the focus to the list title', async () => {
+  it('removes a player only after confirmation and moves the focus to the title of the window', async () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Remover Ana' }));
     expect(deletePlayer).not.toHaveBeenCalled();
 
@@ -75,6 +75,6 @@ describe('PlayersPanel', () => {
 
     expect(await screen.findByText('Jogador removido: Ana.')).toBeDefined();
     expect(deletePlayer).toHaveBeenCalledExactlyOnceWith('ana');
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Jogadores' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Jogadores' }));
   });
 });

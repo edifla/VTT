@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
+import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/test';
 
 export const GM_PASSWORD = 'tocha acesa';
 
@@ -8,13 +8,23 @@ export async function setUpTable(page: Page, setupAddress: string): Promise<void
   await page.getByLabel('Senha do mestre').fill(GM_PASSWORD);
   await page.getByLabel('Repita a senha').fill(GM_PASSWORD);
   await page.getByRole('button', { name: 'Definir senha e entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Jogadores' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Na mesa' })).toBeVisible();
+}
+
+export async function openPlayers(gm: Page): Promise<Locator> {
+  await gm.getByRole('region', { name: 'Na mesa' }).getByRole('button', { name: 'Gerenciar jogadores' }).click();
+  const players = gm.getByRole('dialog', { name: 'Jogadores' });
+  await expect(players.getByRole('button', { name: 'Jogadores' })).toBeFocused();
+  return players;
 }
 
 export async function registerPlayer(gm: Page, name: string): Promise<void> {
-  await gm.getByLabel('Nome').fill(name);
-  await gm.getByRole('button', { name: 'Cadastrar jogador' }).click();
-  await expect(gm.getByRole('heading', { name })).toBeVisible();
+  const players = await openPlayers(gm);
+  await players.getByLabel('Nome').fill(name);
+  await players.getByRole('button', { name: 'Cadastrar jogador' }).click();
+  await expect(players.getByRole('heading', { name })).toBeVisible();
+  await gm.keyboard.press('Escape');
+  await expect(players).toBeHidden();
 }
 
 export async function registerAna(gm: Page): Promise<void> {

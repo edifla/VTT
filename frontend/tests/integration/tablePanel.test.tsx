@@ -6,16 +6,16 @@ import { clickOn, openPlayerTable } from '../support/playerTable';
 
 vi.mock('../../src/canvas/openMap');
 
-const TABS = ['Mesa', 'Ajustes'];
 const map = createOpenedMap();
 const leave = vi.fn();
 
-function readOpenTabs(): (string | null)[] {
-  return TABS.map((name) => screen.getByRole('button', { name }).getAttribute('aria-expanded'));
+function readPanel(): [boolean, string | null] {
+  const isShown = screen.queryByRole('region', { name: 'Ajustes' }) !== null;
+  return [isShown, screen.getByRole('button', { name: 'Ajustes' }).ariaExpanded];
 }
 
-function readTitle(): string | null | undefined {
-  return screen.queryByRole('region', { name: /^(Mesa|Ajustes)$/ })?.querySelector('h2')?.textContent;
+function readTabs(): (string | null)[] {
+  return [...screen.getByRole('group', { name: 'Abas do painel' }).querySelectorAll('button')].map(({ ariaLabel }) => ariaLabel);
 }
 
 describe('panel of the table', () => {
@@ -28,23 +28,22 @@ describe('panel of the table', () => {
     vi.resetAllMocks();
   });
 
-  it('collapses the panel when its own tab is clicked, and opens it in the clicked tab', async () => {
-    await clickOn('Mesa');
-    const collapsed = [readTitle(), readOpenTabs()];
+  it('collapses the panel when its own tab is clicked, and opens it again', async () => {
+    await clickOn('Ajustes');
+    const collapsed = readPanel();
 
     await clickOn('Ajustes');
 
-    expect(collapsed).toEqual([undefined, ['false', 'false']]);
-    expect([readTitle(), readOpenTabs()]).toEqual(['Ajustes', ['false', 'true']]);
+    expect([collapsed, readPanel()]).toEqual([[false, 'false'], [true, 'true']]);
   });
 
-  it('opens the panel again in the tab where it was', async () => {
-    await clickOn('Ajustes');
+  it('collapses and opens the panel with the button below the tabs', async () => {
     await clickOn('Recolher o painel');
+    const collapsed = readPanel();
 
     await clickOn('Abrir o painel');
 
-    expect(readTitle()).toBe('Ajustes');
+    expect([collapsed, readPanel()]).toEqual([[false, 'false'], [true, 'true']]);
   });
 
   it('keeps the panel collapsed the next time the table opens', async () => {
@@ -53,7 +52,7 @@ describe('panel of the table', () => {
 
     await openGmTable(map, leave);
 
-    expect(readOpenTabs()).toEqual(['false', 'false']);
+    expect(readPanel()).toEqual([false, 'false']);
   });
 
   it('tells the map how much space the panel takes', async () => {
@@ -63,21 +62,19 @@ describe('panel of the table', () => {
     expect([margins.at(0), margins.at(-1)]).toEqual([{ left: 68, right: 388 }, { left: 68, right: 68 }]);
   });
 
-  it('offers a player only the tab that has something for them', async () => {
+  it('has only the settings tab, for the GM and for a player', async () => {
+    const tabsOfGm = readTabs();
     cleanup();
 
     await openPlayerTable(map, leave);
 
-    expect(screen.queryByRole('button', { name: 'Mesa' })).toBeNull();
-    expect(readTitle()).toBe('Ajustes');
+    expect([tabsOfGm, readTabs()]).toEqual([['Ajustes', 'Recolher o painel'], ['Ajustes', 'Recolher o painel']]);
   });
 
   it('shows who the participant is and lets them leave', async () => {
-    await clickOn('Ajustes');
     await clickOn('Sair da mesa');
 
-    expect(screen.getByText('Mestre')).toBeDefined();
-    expect(screen.getByText('Você conduz esta mesa.')).toBeDefined();
+    expect(screen.getByRole('region', { name: 'Ajustes' }).textContent).toContain('MestreVocê conduz esta mesa.');
     expect(leave).toHaveBeenCalledOnce();
   });
 });

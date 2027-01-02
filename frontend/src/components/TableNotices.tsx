@@ -14,7 +14,7 @@ export function TableNotices({ isLost, error, hasMapFailed, hasNoToken, result, 
         <Notice tone="failure" text={hasMapFailed ? MAP_FAILED : null} />
         <Notice tone="info" text={hasNoToken ? NO_TOKEN : null} />
       </div>
-      <div role="status" className="flex justify-center">
+      <div role="status" className="ml-38 flex justify-center">
         {result && <p className="rounded-sm border border-divider bg-panel px-4 py-2 shadow-md shadow-black/40">{result}</p>}
       </div>
     </div>
