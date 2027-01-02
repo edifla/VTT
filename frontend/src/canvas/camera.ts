@@ -1,4 +1,5 @@
-import type { GridSize, Point } from '@vtt/geometry';
+import { getSquareCenter } from '@vtt/geometry';
+import type { GridPosition, GridSize, Point } from '@vtt/geometry';
 import type { Camera } from '../types/Camera';
 import type { FreeArea } from '../types/FreeArea';
 import type { MapMargins } from '../types/MapMargins';
@@ -8,6 +9,7 @@ import { SQUARE_SIZE } from './scale';
 const SMALLEST_ZOOM = 0.1;
 const LARGEST_ZOOM = 3;
 const HALF = 0.5;
+const TOLERANCE = 1;
 
 export function getFreeArea({ width, height }: ScreenSize, { left, right }: MapMargins): FreeArea {
   const freeWidth = width - left - right;
@@ -34,6 +36,19 @@ export function zoomCameraAt({ x, y, zoom }: Camera, center: Point, factor: numb
   const changed = Math.min(Math.max(zoom * factor, SMALLEST_ZOOM), LARGEST_ZOOM);
   const offset = 1 / zoom - 1 / changed;
   return { x: x + center.x * offset, y: y + center.y * offset, zoom: changed };
+}
+
+export function isSquareInside({ x, y, zoom }: Camera, { column, row }: GridPosition, area: FreeArea): boolean {
+  const left = (column * SQUARE_SIZE - x) * zoom - area.x + TOLERANCE;
+  const top = (row * SQUARE_SIZE - y) * zoom - area.y + TOLERANCE;
+  const size = SQUARE_SIZE * zoom - TOLERANCE - TOLERANCE;
+  return left >= 0 && top >= 0 && left + size <= area.width && top + size <= area.height;
+}
+
+export function centerCameraOn({ zoom }: Camera, position: GridPosition, area: FreeArea): Camera {
+  const square = getSquareCenter(position);
+  const center = getCenter(area);
+  return { x: square.x * SQUARE_SIZE - center.x / zoom, y: square.y * SQUARE_SIZE - center.y / zoom, zoom };
 }
 
 export function toSceneUnits({ x, y, zoom }: Camera, point: Point): Point {

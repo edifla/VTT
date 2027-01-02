@@ -33,7 +33,7 @@ describe('table when the connection falls', () => {
     await vi.waitFor(() => { FakeSocket.last.open(); });
     FakeSocket.last.receive({ type: 'scene.loaded', scene: SCENE });
     showWarriorAt(7, 7);
-    await userEvent.click(screen.getByRole('button', { name: /Guerreira/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Guerreira/ }));
     FakeSocket.last.readyState = 3;
     FakeSocket.last.end(1006);
   });

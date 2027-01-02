@@ -30,8 +30,7 @@ describe('session in the browser', () => {
       const answers = { 'GET /api/session': ANA_IN, 'GET /api/entry': ENTRY, 'DELETE /api/session': answer };
       stubServer(answers);
       render(<AppView />);
-      await userEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
-      const exit = screen.getByRole('button', { name: 'Sair da mesa' });
+      const exit = await screen.findByRole('button', { name: 'Sair da mesa' });
       answers['GET /api/session'] = () => refuse(401, 'NOT_AUTHENTICATED');
 
       await userEvent.click(exit);
@@ -44,8 +43,7 @@ describe('session in the browser', () => {
     stubServer({ 'GET /api/session': ANA_IN, 'DELETE /api/session': () => new Response(null, { status: 500 }) });
     render(<AppView />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Sair da mesa' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair da mesa' }));
 
     expect(await screen.findByText(/O servidor não conseguiu concluir/)).toBeDefined();
     expect(screen.getByRole('button', { name: 'Sair da mesa' })).toBeDefined();

@@ -70,7 +70,7 @@ test('keeps hidden areas dark after the browser recovers the graphics card', asy
     setTimeout(() => { graphics?.restoreContext(); });
     await isRestored;
   });
-  await ana.getByRole('button', { name: /Guerreira/ }).click();
+  await ana.getByRole('button', { name: /Guerreira/ }).press('Enter');
 
   await expect.poll(() => readShades(ana)).toEqual(SEEN_BY_ANA);
 });

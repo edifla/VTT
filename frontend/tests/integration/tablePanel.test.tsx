@@ -1,6 +1,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createOpenedMap } from '../support/openedMap';
+import { openGmTable } from '../support/gmTable';
 import { clickOn, openPlayerTable } from '../support/playerTable';
 
 vi.mock('../../src/canvas/openMap');
@@ -18,7 +19,7 @@ function readTitle(): string | null | undefined {
 }
 
 describe('panel of the table', () => {
-  beforeEach(() => openPlayerTable(map, leave));
+  beforeEach(() => openGmTable(map, leave));
 
   afterEach(() => {
     cleanup();
@@ -50,7 +51,7 @@ describe('panel of the table', () => {
     await clickOn('Recolher o painel');
     cleanup();
 
-    await openPlayerTable(map, leave);
+    await openGmTable(map, leave);
 
     expect(readOpenTabs()).toEqual(['false', 'false']);
   });
@@ -62,12 +63,21 @@ describe('panel of the table', () => {
     expect([margins.at(0), margins.at(-1)]).toEqual([{ left: 68, right: 388 }, { left: 68, right: 68 }]);
   });
 
+  it('offers a player only the tab that has something for them', async () => {
+    cleanup();
+
+    await openPlayerTable(map, leave);
+
+    expect(screen.queryByRole('button', { name: 'Mesa' })).toBeNull();
+    expect(readTitle()).toBe('Ajustes');
+  });
+
   it('shows who the participant is and lets them leave', async () => {
     await clickOn('Ajustes');
     await clickOn('Sair da mesa');
 
-    expect(screen.getByText('Ana')).toBeDefined();
-    expect(screen.getByText('Você joga nesta mesa.')).toBeDefined();
+    expect(screen.getByText('Mestre')).toBeDefined();
+    expect(screen.getByText('Você conduz esta mesa.')).toBeDefined();
     expect(leave).toHaveBeenCalledOnce();
   });
 });

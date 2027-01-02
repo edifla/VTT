@@ -10,7 +10,7 @@ import { stubServer } from '../support/server';
 
 vi.mock('../../src/canvas/openMap');
 
-describe('table of the GM', () => {
+describe('lights at the table of the GM', () => {
   beforeEach(async () => {
     vi.mocked(openMap).mockRejectedValue(new Error('WebGL is not available'));
     stubServer({
@@ -22,27 +22,13 @@ describe('table of the GM', () => {
     FakeSocket.last.open();
     FakeSocket.last.receive({ type: 'scene.loaded', scene: SCENE });
     FakeSocket.last.receive({ type: 'view.updated', revision: 0, tokens: GM_TOKENS, lights: [TORCH] });
-    await screen.findByRole('button', { name: /Goblin/ });
+    await screen.findByRole('button', { name: /Tocha/ });
   });
 
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
     vi.resetAllMocks();
-  });
-
-  it.each([
-    { token: 'Goblin', player: 'Bia', ownerId: 'bia', text: 'Goblin foi entregue ao jogador.' },
-    { token: 'Guerreira', player: 'Mestre', ownerId: null, text: 'Guerreira voltou para o mestre.' },
-  ])('gives $token to $player', async ({ token, player, ownerId, text }) => {
-    const owner = screen.getByRole('combobox', { name: `Quem controla ${token}` });
-
-    await userEvent.selectOptions(owner, player);
-    const { commandId } = FakeSocket.last.sent[0] as { commandId: string };
-    FakeSocket.last.receive({ type: 'command.accepted', commandId });
-
-    expect(FakeSocket.last.sent).toMatchObject([{ type: 'token.assign', ownerId }]);
-    expect(await screen.findByText(text)).toBeDefined();
   });
 
   it.each([
@@ -59,8 +45,8 @@ describe('table of the GM', () => {
     expect(await screen.findByText(text)).toBeDefined();
   });
 
-  it('explains when the browser cannot draw the map, and keeps the list working', async () => {
+  it('explains when the browser cannot draw the map, and keeps the lights working', async () => {
     expect(await screen.findByText(/não conseguiu desenhar o mapa/)).toBeDefined();
-    expect(screen.getByRole('button', { name: /Goblin/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Tocha/ })).toBeDefined();
   });
 });

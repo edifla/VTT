@@ -18,10 +18,30 @@
   --color-panel-edge: #111e23;
   --color-divider: #2c444d;
   --color-muted: #a7bec2;
+  --color-window-title: #1b2d34;
+  --color-participant-amber: #f5bd4f;
+  --color-participant-coral: #f08a63;
+  --color-participant-blue: #6fb1f2;
+  --color-participant-green: #8fcf78;
+  --color-participant-violet: #b79af0;
+  --color-participant-pink: #f29ac4;
+  --color-participant-teal: #4fc9b8;
+  --color-participant-silver: #c3ccd1;
 }
 
 @utility scrollbar-panel {
   scrollbar-color: var(--color-line) transparent;
+}
+
+@utility text-outlined {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--color-panel);
+}
+
+@utility outline-token {
+  outline: calc(3px / var(--zoom)) solid var(--color-chalk);
+  outline-offset: calc(2px / var(--zoom));
+  box-shadow: 0 0 0 calc(7px / var(--zoom)) var(--color-panel);
 }
 
 @utility bg-torchlight {

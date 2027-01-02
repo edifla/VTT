@@ -8,7 +8,7 @@ import type { TableSceneView } from '../types/TableSceneView';
 import type { TableState } from '../types/TableState';
 import type { TableStateUpdate } from '../types/TableStateUpdate';
 
-const EMPTY: TableState = { scene: null, view: null, connectedIds: null, isLost: false, error: null };
+const EMPTY: TableState = { scene: null, view: null, participants: null, isLost: false, error: null };
 const REFUSED = 'O servidor não aceita conexões por este endereço. Abra a mesa pelo endereço que o mestre enviou.';
 
 function receiveScene(current: TableState, scene: SceneInfo): TableState {
@@ -30,10 +30,8 @@ function createListeners(
   return {
     onScene(scene) { update((current) => receiveScene(current, scene)); },
     onView(view) { update((current) => receiveView(current, view)); },
-    onPresence(participants) {
-      change({ connectedIds: participants.flatMap(({ id, isConnected }) => (isConnected && id !== undefined ? [id] : [])) });
-    },
-    onDisconnected() { change({ connectedIds: null, isLost: true }); },
+    onPresence(participants) { change({ participants }); },
+    onDisconnected() { change({ isLost: true }); },
     onRefused() { change({ error: REFUSED }); },
     onSessionOver() { void onSessionOver(); },
   };
