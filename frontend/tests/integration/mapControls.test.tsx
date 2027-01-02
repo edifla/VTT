@@ -46,7 +46,10 @@ describe('controls over the map', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     act(() => { vi.mocked(openMap).mock.lastCall?.[1].onMove('warrior', { column: 12, row: 4 }); });
     const { commandId } = FakeSocket.last.sent[0] as { commandId: string };
-    FakeSocket.last.receive({ type: 'command.rejected', commandId, reason: 'BLOCKED' });
+    await act(async () => {
+      FakeSocket.last.receive({ type: 'command.rejected', commandId, reason: 'BLOCKED' });
+      await vi.advanceTimersByTimeAsync(0);
+    });
     await screen.findByText('Movimento bloqueado.');
 
     act(() => { vi.advanceTimersByTime(6000); });
