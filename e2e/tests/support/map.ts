@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 
 const COLUMNS = 20;
 const ROWS = 15;
+const BUTTONS_WIDTH = 68;
+const PANEL_WIDTH = 320;
 
 type Square = { column: number; row: number };
 
@@ -11,8 +13,9 @@ export async function findSquare(page: Page, { column, row }: Square): Promise<[
   await expect(map).toHaveAttribute('aria-busy', 'false');
   const box = await map.boundingBox();
   if (!box) throw new Error('The map is not on the screen');
-  const size = Math.min(box.width / COLUMNS, box.height / ROWS);
-  const left = box.x + (box.width - COLUMNS * size) / 2;
+  const freeWidth = box.width - PANEL_WIDTH - BUTTONS_WIDTH * 2;
+  const size = Math.min(freeWidth / COLUMNS, box.height / ROWS);
+  const left = box.x + BUTTONS_WIDTH + (freeWidth - COLUMNS * size) / 2;
   const top = box.y + (box.height - ROWS * size) / 2;
   return [left + (column + 0.5) * size, top + (row + 0.5) * size];
 }

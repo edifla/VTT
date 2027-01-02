@@ -5,7 +5,7 @@ import type { MapInput } from '../types/MapInput';
 import type { MapView } from '../types/MapView';
 import type { OpenedMap } from '../types/OpenedMap';
 
-export function useMap(input: MapInput, actions: MapActions): MapView {
+export function useMap(input: MapInput | null, actions: MapActions): MapView {
   const hostRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef(actions);
   const [map, setMap] = useState<OpenedMap | null>(null);
@@ -25,6 +25,6 @@ export function useMap(input: MapInput, actions: MapActions): MapView {
       void opening.then((opened) => { opened.close(); }, () => undefined);
     };
   }, []);
-  useEffect(() => { map?.update(input); }, [map, input]);
-  return { hostRef, isOpening: !map && !hasFailed, hasFailed };
+  useEffect(() => { if (input) map?.update(input); }, [map, input]);
+  return { hostRef, isOpening: !hasFailed && (!map || !input), hasFailed, camera: map?.camera ?? null };
 }

@@ -4,13 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openMap } from '../../src/canvas/openMap';
 import { AppView } from '../../src/view/AppView';
 import { FakeSocket } from '../support/FakeSocket';
+import { createOpenedMap } from '../support/openedMap';
 import { SCENE, TORCH, WARRIOR } from '../support/scene';
 import { stubServer } from '../support/server';
 
 vi.mock('../../src/canvas/openMap');
 
 const NOTICE = /Conexão perdida/;
-const map = { update: vi.fn(), close: vi.fn() };
+const map = createOpenedMap();
 
 function showWarriorAt(revision: number, column: number): void {
   const tokens = [{ ...WARRIOR, position: { column, row: 4 } }];

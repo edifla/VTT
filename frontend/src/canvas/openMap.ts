@@ -9,6 +9,7 @@ export async function openMap(host: HTMLElement, actions: MapActions): Promise<O
   const controller = new MapController(stage, actions);
   const stopListening = listenToMap(host, controller);
   return {
+    camera: controller.camera,
     update(input) { controller.update(input); },
     close() {
       stopListening();

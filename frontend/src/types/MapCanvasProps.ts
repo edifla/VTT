@@ -1,6 +1,7 @@
-import type { MapActions } from './MapActions';
-import type { MapInput } from './MapInput';
+import type { RefObject } from 'react';
 
-export type MapCanvasProps = MapActions & {
-  input: MapInput;
+export type MapCanvasProps = {
+  hostRef: RefObject<HTMLDivElement | null>;
+  sceneName: string | null;
+  isOpening: boolean;
 };

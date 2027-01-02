@@ -29,6 +29,7 @@ export async function runScene(): Promise<(token: Point, camera: Camera) => void
   const token = new Graphics().circle(0, 0, SQUARE_SIZE / (1 + 1) - TOKEN_MARGIN).fill(TOKEN_COLOR);
   const world = new Container({ children: [createMap(size), token] });
   const darkness = new DarknessLayer(app.screen);
+  darkness.showWholeScene(false);
   darkness.setLights(surroundings);
   app.stage.addChild(world, darkness.view);
   return (position, camera) => {

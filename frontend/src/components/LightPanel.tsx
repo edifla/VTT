@@ -4,7 +4,7 @@ import { Button } from './Button';
 export function LightPanel({ lights, onToggle }: LightPanelProps) {
   return (
     <section aria-labelledby="lights" className="grid gap-4">
-      <h2 id="lights" className="text-2xl font-bold">Luzes</h2>
+      <h2 id="lights" className="font-title text-2xl font-bold">Luzes</h2>
       <ul className="grid gap-4">
         {lights.map((light) => {
           const action = light.isLit ? 'Apagar' : 'Acender';

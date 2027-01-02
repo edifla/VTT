@@ -1,23 +1,21 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openMap } from '../../src/canvas/openMap';
-import { MapCanvas } from '../../src/components/MapCanvas';
 import type { OpenedMap } from '../../src/types/OpenedMap';
-import { SCENE } from '../support/scene';
+import { MapHarness } from '../support/MapHarness';
+import { createOpenedMap } from '../support/openedMap';
 
 vi.mock('../../src/canvas/openMap');
 
-const INPUT = { scene: SCENE, tokens: [], lights: [], isGm: false, selectedId: null };
-
-function renderMap(): PromiseWithResolvers<OpenedMap> {
+function renderMap(hasScene = true): PromiseWithResolvers<OpenedMap> {
   const opening = Promise.withResolvers<OpenedMap>();
   vi.mocked(openMap).mockReturnValue(opening.promise);
-  render(<MapCanvas input={INPUT} onSelect={vi.fn()} onMove={vi.fn()} />);
+  render(<MapHarness hasScene={hasScene} />);
   return opening;
 }
 
 function isBusy(): string | null {
-  return screen.getByRole('img', { name: 'Mapa: Sala da tocha' }).getAttribute('aria-busy');
+  return screen.getByRole('img', { name: /^Mapa/ }).getAttribute('aria-busy');
 }
 
 describe('MapCanvas', () => {
@@ -30,18 +28,27 @@ describe('MapCanvas', () => {
     const opening = renderMap();
     const beforeOpening = isBusy();
 
-    await act(async () => { opening.resolve({ update: vi.fn(), close: vi.fn() }); await opening.promise; });
+    await act(async () => { opening.resolve(createOpenedMap()); await opening.promise; });
 
     expect(beforeOpening).toBe('true');
     expect(isBusy()).toBe('false');
   });
 
-  it('stops being busy and explains the problem when the map does not open', async () => {
+  it('stays busy and says so while the scene does not arrive', async () => {
+    const opening = renderMap(false);
+
+    await act(async () => { opening.resolve(createOpenedMap()); await opening.promise; });
+
+    expect(isBusy()).toBe('true');
+    expect(screen.getByText('Abrindo o mapa…')).toBeDefined();
+  });
+
+  it('stops being busy when the map does not open', async () => {
     const opening = renderMap();
 
     await act(async () => { opening.reject(new Error('No WebGL')); await opening.promise.catch(() => undefined); });
 
     expect(isBusy()).toBe('false');
-    expect(screen.getByRole('alert').textContent).toContain('não conseguiu desenhar o mapa');
+    expect(screen.getByText('failed')).toBeDefined();
   });
 });

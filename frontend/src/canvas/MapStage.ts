@@ -7,6 +7,7 @@ import type { DropMarker } from '../types/DropMarker';
 import type { MapDrawing } from '../types/MapDrawing';
 import type { ScreenSize } from '../types/ScreenSize';
 import type { VisibleToken } from '../types/VisibleToken';
+import { getBackgroundColor } from './background';
 import { DarknessLayer } from './DarknessLayer';
 import { GroundLayer } from './GroundLayer';
 import { drawMarker } from './mapShapes';
@@ -40,16 +41,18 @@ export class MapStage implements MapDrawing {
 
   resize({ width, height }: ScreenSize): void {
     this.app.renderer.resize(width, height);
-    this.darkness.resize({ width, height });
+    this.darkness.resize(this.app.screen);
     this.requestDraw();
   }
 
   showScene(scene: SceneInfo): void {
     this.ground.show(scene);
+    this.darkness.setMapSize(scene);
     this.requestDraw();
   }
 
   showLights(surroundings: Surroundings, isWholeSceneVisible: boolean): void {
+    this.app.renderer.background.color = getBackgroundColor(isWholeSceneVisible);
     this.darkness.showWholeScene(isWholeSceneVisible);
     this.darkness.setLights(surroundings);
     this.requestDraw();

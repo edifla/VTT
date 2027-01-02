@@ -20,9 +20,9 @@ describe('DarknessLayer', () => {
   });
 
   it('draws light and sight at half resolution', () => {
-    const targets = layer.view.children.map((sprite) => 'texture' in sprite && sprite.texture);
+    const [light, sight] = layer.view.children;
 
-    expect(targets).toMatchObject([{ width: 400, height: 300 }, { width: 400, height: 300 }]);
+    expect([light, sight]).toMatchObject([{ texture: { width: 400, height: 300 } }, { texture: { width: 400, height: 300 } }]);
     expect(render).toHaveBeenCalledTimes(2);
   });
 
@@ -74,7 +74,7 @@ describe('DarknessLayer', () => {
   it('hides everything out of light and sight from a player', () => {
     layer.showWholeScene(false);
 
-    expect(layer.view.children).toMatchObject([{ alpha: 1, visible: true }, { alpha: 1, visible: true }]);
+    expect(layer.view.children).toMatchObject([{ alpha: 1, visible: true }, { alpha: 1, visible: true }, { visible: false }]);
   });
 
   it('gives the GM a translucent shade and no limit of sight', () => {

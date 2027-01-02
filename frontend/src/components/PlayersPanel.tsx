@@ -24,13 +24,13 @@ export function PlayersPanel({ registry, connectedIds }: PlayersPanelProps) {
   return (
     <div className="grid gap-10">
       <section aria-labelledby="players" className="grid gap-4">
-        <h2 id="players" ref={headingRef} tabIndex={-1} className="text-2xl font-bold">Jogadores</h2>
+        <h2 id="players" ref={headingRef} tabIndex={-1} className="font-title text-2xl font-bold">Jogadores</h2>
         <p role="status" className="text-mist">{announcement}</p>
         {state.status === 'failed' && <Failure message={state.message} onRetry={reload} />}
         {state.status === 'ready' && <PlayerList players={state.players} connectedIds={connectedIds} actions={{ change, remove }} onSaved={handleSaved} onRemoved={handleRemoved} />}
       </section>
       <section aria-labelledby="new-player" className="grid gap-4">
-        <h2 id="new-player" className="text-2xl font-bold">Novo jogador</h2>
+        <h2 id="new-player" className="font-title text-2xl font-bold">Novo jogador</h2>
         <PlayerForm onSubmit={create} />
       </section>
     </div>

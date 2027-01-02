@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openMap } from '../../src/canvas/openMap';
 import { TableView } from '../../src/view/TableView';
 import { FakeSocket } from '../support/FakeSocket';
+import { createOpenedMap } from '../support/openedMap';
 import { SCENE, TORCH, WARRIOR } from '../support/scene';
 
 vi.mock('../../src/canvas/openMap');
@@ -19,7 +20,7 @@ function finishPendingPromises(): Promise<void> {
 describe('arrow keys pressed in a fast sequence', () => {
   beforeEach(() => {
     FakeSocket.install();
-    vi.mocked(openMap).mockResolvedValue({ update: vi.fn(), close: vi.fn() });
+    vi.mocked(openMap).mockResolvedValue(createOpenedMap());
     render(<TableView participant={{ id: 'ana', name: 'Ana', role: 'player' }} onLeave={vi.fn()} onSessionOver={vi.fn()} />);
     FakeSocket.last.open();
     FakeSocket.last.receive({ type: 'scene.loaded', scene: SCENE });
