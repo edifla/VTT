@@ -4,7 +4,7 @@ import type { MapInput } from '../../../src/types/MapInput';
 import { GOBLIN, SCENE, TORCH, WARRIOR } from '../../support/scene';
 
 const SQUARE_ON_SCREEN = 40;
-const INPUT: MapInput = { scene: SCENE, tokens: [WARRIOR, GOBLIN], lights: [TORCH], isGm: false, selectedId: null };
+const INPUT: MapInput = { scene: SCENE, tokens: [WARRIOR, GOBLIN], lights: [TORCH], isGm: false, selectedId: null, margins: { left: 0, right: 0 } };
 
 function at(column: number, row: number): { x: number; y: number } {
   return { x: (column + 0.5) * SQUARE_ON_SCREEN, y: (row + 0.5) * SQUARE_ON_SCREEN };

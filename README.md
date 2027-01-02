@@ -54,7 +54,7 @@ npm start
 
 ### Cadastrar e receber os jogadores
 
-1. Em **Novo jogador**, informe o nome e, se quiser, uma senha. Sem senha, qualquer pessoa com o endereço pode entrar com aquele nome.
+1. Na aba **Mesa**, à direita, procure **Novo jogador** e informe o nome e, se quiser, uma senha. Sem senha, qualquer pessoa com o endereço pode entrar com aquele nome.
 2. Em **Tokens**, escolha quem controla cada token.
 3. Descubra o endereço do seu computador na rede: `ipconfig` no Windows, `ip addr` no Linux ou `ipconfig getifaddr en0` no macOS.
 4. Envie aos jogadores o endereço com a porta, por exemplo `http://192.168.0.10:3000`. Cada um abre no navegador, escolhe o próprio nome e entra. Se a página não abrir, permita o Node.js no firewall deste computador.
@@ -65,7 +65,9 @@ Sem HTTPS, as senhas trafegam sem criptografia. Para jogar fora da rede local, u
 
 - **Mover:** arraste o token, ou selecione-o na lista e use as setas do teclado. A parede bloqueia os jogadores, mas não o mestre.
 - **Ver:** o jogador enxerga só o que está iluminado e à vista do token dele. O mestre vê tudo e controla a tocha em **Luzes**.
-- **Aproximar e deslocar o mapa:** use a roda do mouse e arraste uma área sem token.
+- **Aproximar e deslocar o mapa:** use a roda do mouse, ou os botões no canto, e arraste uma área sem token. Pelo teclado, leve o foco ao mapa com Tab e use as setas.
+- **Abrir espaço para o mapa:** clique na aba aberta para recolher o painel. O navegador lembra a escolha.
+- **Sair:** abra a aba **Ajustes**.
 - **Queda de conexão:** um aviso aparece, e a mesa volta sozinha, com o mesmo nome e token.
 
 ### Configurar
@@ -252,7 +254,8 @@ Resumo da [constituição do projeto](.specify/memory/constitution.md):
 - **Conteúdo de PF1e:** apenas material aberto sob a Open Game License 1.0a, distribuído com o texto da licença e os avisos exigidos por ela.
 - **Sistema pf1 do Foundry:** serve como referência de comportamento. Seu código é GPLv3 e não é copiado aqui.
 - **Arte:** a licença e o crédito de cada arquivo ficam registrados junto dele.
-- **Fonte:** Alegreya Sans, da Huerta Tipográfica, sob a SIL Open Font License 1.1.
+- **Fontes:** Alegreya Sans e Alegreya Sans SC, da Huerta Tipográfica, sob a SIL Open Font License 1.1.
+- **Ícones:** [Phosphor Icons](https://phosphoricons.com), sob a licença MIT. O texto e os demais créditos estão em [CREDITS.md](frontend/src/assets/CREDITS.md).
 - **Skill de design:** [Impeccable](https://github.com/pbakaus/impeccable) 4.13.22, de Paul Bakaus, sob a Apache License 2.0, copiada sem alterações do commit `98b3a9d307d5e2477bac5fba66b557c8728bf3ad`. Usada só no desenvolvimento.
 
 Projeto pessoal e não comercial, sem vínculo com a Paizo Inc., a Foundry Gaming LLC ou a Larian Studios. Pathfinder é marca registrada da Paizo Inc.

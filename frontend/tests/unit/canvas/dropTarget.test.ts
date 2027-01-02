@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDropMarker, findTokenAt } from '../../../src/canvas/dropTarget';
 import { GOBLIN, SCENE, TORCH, WARRIOR } from '../../support/scene';
 
-const INPUT = { scene: SCENE, tokens: [], lights: [TORCH], isGm: false, selectedId: null };
+const INPUT = { scene: SCENE, tokens: [], lights: [TORCH], isGm: false, selectedId: null, margins: { left: 0, right: 0 } };
 const ON_LIT_SIDE = { ...WARRIOR, position: { column: 11, row: 4 } };
 const ACROSS_TO_THE_LEFT = { x: 8.5, y: 4.5 };
 

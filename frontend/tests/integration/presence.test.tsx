@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppView } from '../../src/view/AppView';
@@ -70,7 +70,8 @@ describe('presence at the table', () => {
       return new Response(null, { status: 204 });
     };
 
-    await userEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ajustes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sair da mesa' }));
 
     expect(await screen.findByRole('radio', { name: 'Mestre' })).toBeDefined();
     expect(screen.queryByText(SESSION_OVER)).toBeNull();

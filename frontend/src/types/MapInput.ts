@@ -1,4 +1,5 @@
 import type { Light, SceneInfo } from '@vtt/shared';
+import type { MapMargins } from './MapMargins';
 import type { VisibleToken } from './VisibleToken';
 
 export type MapInput = {
@@ -7,4 +8,5 @@ export type MapInput = {
   lights: readonly Light[];
   isGm: boolean;
   selectedId: string | null;
+  margins: MapMargins;
 };

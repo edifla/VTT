@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { describePosition, describeResult } from '../services/tableMessages';
 import type { GridPosition } from '@vtt/geometry';
@@ -9,6 +9,9 @@ import type { TableCommand } from '../types/TableCommand';
 import type { TokenControls } from '../types/TokenControls';
 import type { VisibleToken } from '../types/VisibleToken';
 
+const RESULT_MS = 6000;
+const NO_RESULT = { text: '' };
+
 const STEPS: Partial<Record<string, { column: number; row: number }>> = {
   ArrowUp: { column: 0, row: -1 },
   ArrowDown: { column: 0, row: 1 },
@@ -17,16 +20,20 @@ const STEPS: Partial<Record<string, { column: number; row: number }>> = {
 };
 
 function useCommandResult(execute: Table['execute']): [string, (command: TableCommand, success: string) => void] {
-  const [announcement, setAnnouncement] = useState('');
+  const [result, setResult] = useState(NO_RESULT);
   const isWaiting = useRef(false);
+  useEffect(() => {
+    const timer = setTimeout(() => { setResult(NO_RESULT); }, RESULT_MS);
+    return () => { clearTimeout(timer); };
+  }, [result]);
   async function run(command: TableCommand, success: string): Promise<void> {
     if (isWaiting.current) return;
     isWaiting.current = true;
-    setAnnouncement('');
-    setAnnouncement(describeResult(await execute(command), success));
+    setResult(NO_RESULT);
+    setResult({ text: describeResult(await execute(command), success) });
     isWaiting.current = false;
   }
-  return [announcement, (command, success) => void run(command, success)];
+  return [result.text, (command, success) => void run(command, success)];
 }
 
 export function useTokenControls({ getView, execute }: Table): TokenControls {

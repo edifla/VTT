@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { GM_PASSWORD, setUpTable } from './support/participants.js';
+import { GM_PASSWORD, leaveTable, setUpTable } from './support/participants.js';
 import { test } from './support/table.js';
 
 test('lets the GM register a player, who enters from another browser', async ({ page: gm, table, browser }) => {
@@ -37,7 +37,7 @@ test('works with the keyboard alone', async ({ page, table }) => {
   await page.keyboard.type('Ana');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Ana' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sair' }).press('Enter');
+  await leaveTable(page);
   await expect(page.getByRole('radio', { name: 'Ana' })).toBeVisible();
 
   await page.keyboard.press('Tab');

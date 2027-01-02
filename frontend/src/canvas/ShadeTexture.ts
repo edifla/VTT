@@ -21,6 +21,12 @@ export class ShadeTexture {
     shapes.forEach((shape) => this.shapes.addChild(shape));
   }
 
+  smoothEdges(isSmooth: boolean): void {
+    const { style } = this.texture.source;
+    style.scaleMode = isSmooth ? 'linear' : 'nearest';
+    style.update();
+  }
+
   resize({ width, height }: ScreenSize): void {
     this.texture.resize(width * RESOLUTION, height * RESOLUTION);
     this.sprite.setSize(width, height);

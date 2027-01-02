@@ -1,0 +1,34 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { openTable } from './support/participants.js';
+import { test } from './support/table.js';
+
+const LOST = /^Conexão perdida/;
+
+async function findProblems(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`));
+}
+
+test('finds no accessibility problems on the table of the GM and of the player', async ({ page: gm, table, browser }) => {
+  const ana = await openTable(gm, browser, table);
+
+  for (const page of [gm, ana]) {
+    expect(await findProblems(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Ajustes' }).click();
+    expect(await findProblems(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Recolher o painel' }).click();
+    expect(await findProblems(page)).toEqual([]);
+  }
+});
+
+test('finds no accessibility problems while the connection is lost', async ({ page: gm, table, browser }) => {
+  const ana = await openTable(gm, browser, table);
+  await table.stop();
+
+  for (const page of [gm, ana]) {
+    await expect(page.getByText(LOST)).toBeVisible();
+    expect(await findProblems(page)).toEqual([]);
+  }
+});

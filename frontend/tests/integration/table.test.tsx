@@ -4,12 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openMap } from '../../src/canvas/openMap';
 import { AppView } from '../../src/view/AppView';
 import { FakeSocket } from '../support/FakeSocket';
+import { createOpenedMap } from '../support/openedMap';
 import { GOBLIN, SCENE, TORCH, WARRIOR } from '../support/scene';
 import { stubServer } from '../support/server';
 
 vi.mock('../../src/canvas/openMap');
 
-const map = { update: vi.fn(), close: vi.fn() };
+const map = createOpenedMap();
 
 function answer(message: object): void {
   const { commandId } = FakeSocket.last.sent.at(-1) as { commandId: string };

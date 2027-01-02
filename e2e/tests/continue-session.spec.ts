@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { dragToken } from './support/map.js';
-import { enterAsAna, giveWarriorToAna, setUpTable } from './support/participants.js';
+import { enterAsAna, giveWarriorToAna, leaveTable, setUpTable } from './support/participants.js';
 import { test } from './support/table.js';
 
 const NOTICE = 'Conexão perdida. Tentando reconectar… Até lá, nada pode ser alterado.';
@@ -39,7 +39,7 @@ test('keeps the token of an absent player, and the GM can move it', async ({ pag
   await setUpTable(gm, table.setupAddress);
   await giveWarriorToAna(gm);
   const ana = await enterAsAna(browser, table.address);
-  await ana.getByRole('button', { name: 'Sair' }).click();
+  await leaveTable(ana);
   await expect(gm.getByText('Fora da mesa')).toBeVisible();
 
   await dragToken(gm, { column: 7, row: 4 }, { column: 3, row: 2 });

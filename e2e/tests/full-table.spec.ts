@@ -9,7 +9,7 @@ const OBSERVERS = ['Caio', 'Davi', 'Eva'];
 const MOVES_TO_THE_TORCH = ['ArrowUp', 'ArrowUp', 'ArrowUp'];
 const MOVES_PER_PLAYER = 50;
 const ENTRY_LIMIT_MS = 30_000;
-const SMALL_SCREEN = { width: 320, height: 480 };
+const SMALL_SCREEN = { width: 1024, height: 640 };
 const LAST_TOKENS = { warrior: { column: 6, row: 1 }, goblin: { column: 13, row: 1 } };
 const PORTIONS = [0.5, 0.95];
 

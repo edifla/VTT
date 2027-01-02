@@ -45,3 +45,8 @@ export async function openTable(gm: Page, browser: Browser, table: { address: st
   await giveWarriorToAna(gm);
   return enterAsAna(browser, table.address);
 }
+
+export async function leaveTable(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Ajustes' }).press('Enter');
+  await page.getByRole('button', { name: 'Sair da mesa' }).press('Enter');
+}
