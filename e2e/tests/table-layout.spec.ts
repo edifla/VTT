@@ -20,6 +20,7 @@ SCREENS.forEach((screen) => {
 
     for (const page of [gm, ana]) {
       await page.setViewportSize(screen);
+      if (page === gm) await gm.getByRole('button', { name: 'Luzes' }).click();
       const map = page.getByRole('img', { name: /^Mapa/ });
       await expect.poll(() => map.boundingBox()).toEqual({ x: 0, y: 0, ...screen });
       expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([screen.width, screen.height]);
@@ -45,10 +46,14 @@ test('remembers the collapsed panel after a reload, and opens it from a tab', as
 test('keeps the notice of a lost connection away from tools and tabs', async ({ page, table }) => {
   await page.setViewportSize({ width: 1024, height: 640 });
   await setUpTable(page, table.setupAddress);
+  await page.getByRole('button', { name: 'Luzes' }).click();
   await table.stop();
   await expect(page.getByText(LOST)).toBeVisible();
 
   const blocked = await findBlockedButtons(page);
+  const notice = await page.getByText(LOST).boundingBox();
+  const lights = await page.getByRole('region', { name: 'Luzes' }).boundingBox();
 
   expect(blocked).toEqual([]);
+  expect(notice?.x).toBeGreaterThan((lights?.x ?? 0) + (lights?.width ?? 0));
 });

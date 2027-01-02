@@ -64,7 +64,7 @@ Sem HTTPS, as senhas trafegam sem criptografia. Para jogar fora da rede local, u
 ### Na mesa
 
 - **Mover:** arraste o token, ou selecione-o na lista e use as setas do teclado. A parede bloqueia os jogadores, mas não o mestre.
-- **Ver:** o jogador enxerga só o que está iluminado e à vista do token dele. O mestre vê tudo e controla a tocha em **Luzes**.
+- **Ver:** o jogador enxerga só o que está iluminado e à vista do token dele. O mestre vê tudo e acende ou apaga a tocha pela ferramenta **Luzes**, à esquerda.
 - **Aproximar e deslocar o mapa:** use a roda do mouse, ou os botões no canto, e arraste uma área sem token. Pelo teclado, leve o foco ao mapa com Tab e use as setas.
 - **Abrir espaço para o mapa:** clique na aba aberta para recolher o painel. O navegador lembra a escolha.
 - **Sair:** abra a aba **Ajustes**.

@@ -1,4 +1,5 @@
 import type { GridPosition } from '@vtt/geometry';
+import type { Light } from '@vtt/shared';
 import type { CommandResult } from '../types/CommandResult';
 
 const REFUSALS: Record<Exclude<CommandResult, 'ACCEPTED'>, string> = {
@@ -11,10 +12,16 @@ const REFUSALS: Record<Exclude<CommandResult, 'ACCEPTED'>, string> = {
   DISCONNECTED: 'Sem conexão com o servidor. Nada mudou.',
 };
 
+const METERS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+
 export function describePosition({ column, row }: GridPosition): string {
   return `coluna ${column + 1}, linha ${row + 1}`;
 }
 
 export function describeResult(result: CommandResult, success: string): string {
   return result === 'ACCEPTED' ? success : REFUSALS[result];
+}
+
+export function describeLight({ isLit, dimRadius }: Light, metersPerSquare: number): string {
+  return `${isLit ? 'Acesa' : 'Apagada'}, alcança ${METERS.format(dimRadius * metersPerSquare)} m`;
 }

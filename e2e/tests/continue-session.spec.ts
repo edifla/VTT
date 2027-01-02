@@ -12,7 +12,8 @@ test('continues from where it stopped after the server restarts', async ({ page:
   const ana = await enterAsAna(browser, table.address);
   await dragToken(ana, { column: 7, row: 4 }, { column: 5, row: 6 });
   await expect(ana.getByText('Guerreira: coluna 6, linha 7.')).toBeVisible();
-  await gm.getByRole('button', { name: 'Apagar Tocha' }).click();
+  await gm.getByRole('button', { name: 'Luzes' }).click();
+  await gm.getByRole('switch', { name: 'Tocha' }).click();
   await expect(gm.getByText('Tocha: luz apagada.')).toBeVisible();
 
   const map = ana.getByRole('img', { name: /^Mapa/ });
@@ -31,7 +32,7 @@ test('continues from where it stopped after the server restarts', async ({ page:
   await expect(gm.getByText(NOTICE)).toBeHidden({ timeout: RECONNECTION_LIMIT_MS });
   expect(exitCode).toBe(0);
   await expect(gm.getByRole('button', { name: 'Guerreira, coluna 6, linha 7' })).toBeVisible();
-  await expect(gm.getByRole('button', { name: 'Acender Tocha' })).toBeVisible();
+  await expect(gm.getByRole('switch', { name: 'Tocha', checked: false })).toBeVisible();
   await dragToken(ana, { column: 5, row: 6 }, { column: 4, row: 6 });
   await expect(gm.getByRole('button', { name: 'Guerreira, coluna 5, linha 7' })).toBeVisible();
 });
